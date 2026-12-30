@@ -1,5 +1,5 @@
 {
-  "name": "ai-index",
+  "name": "ai-casualty-index",
   "version": "1.0.0",
   "description": "Interactive charts and sourced AI-related equity selloffs.",
   "scripts": {
@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:ui": "playwright test tests/ui.spec.ts",
     "refresh": "python3 scripts/refresh_prices.py",
-    "build:portfolio": "npm run build -- --base=/ai-casualty-index/"
+    "build:portfolio": "npm run build -- --base=/ai-casualty-index/ && node scripts/package-portfolio.mjs",
+    "test:prices": "python3 -m unittest discover -s tests"
   },
   "type": "module",
   "dependencies": {
@@ -25,5 +26,16 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
-  "private": true
+  "private": true,
+  "homepage": "https://co-dex.io/ai-casualty-index/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cole-dexter/ai-casualty-index.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cole-dexter/ai-casualty-index/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  }
 }

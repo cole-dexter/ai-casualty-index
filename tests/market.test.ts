@@ -31,6 +31,8 @@ test('the peak must precede the trough', () => {
 test('every company has a source, logo, ordered price series and qualifying selloff', () => {
   const data: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
   assert.equal(new Set(stocks.map((s) => s.ticker)).size, stocks.length)
+  assert.deepEqual(Object.keys(data).sort(), stocks.map(({ ticker }) => ticker).sort())
+  assert.equal(new Set(Object.values(data).map(rows => rows.at(-1)?.[0])).size, 1, 'Incomplete trading day')
   for (const t of ['ADBE', 'HUBS', 'CHGG', 'UPWK', 'FVRR']) assert.ok(stocks.some((s) => s.ticker === t))
   for (const {
     ticker: t,

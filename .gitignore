@@ -5,3 +5,11 @@ __pycache__
 test-results
 playwright-report
 .refresh-date
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+.venv/
+.DS_Store
+*.log

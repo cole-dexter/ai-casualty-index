@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import companies from '../src/companies.json' with { type: 'json' }
 
 test.use({
-  baseURL: process.env.TEST_URL || 'http://localhost:3000',
+  baseURL: process.env.TEST_URL || 'http://localhost:5173',
   launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
 })
 
@@ -12,7 +13,7 @@ test('company exploration, keyboard access, search and export', async ({ page })
   await page.goto('./')
   const cards = page.locator('.stock')
   await expect(cards.first()).toContainText('Adobe')
-  await expect(page.locator('.mark')).toHaveCount(60)
+  await expect(page.locator('.mark')).toHaveCount(companies.length)
   await expect
     .poll(() =>
       page
