@@ -26,7 +26,7 @@ Confirmed exits leave the price refresh and CSV. The original exchange series st
 
 ## Operating the Worker
 
-The `INDEX_DATA` binding in [wrangler.jsonc](../wrangler.jsonc) holds three versioned values. `snapshot:v1` holds current prices and confirmed exits together, `scan:v1` holds private rotation state and source data, and `review:v1` holds the public report. KV propagation can take a short time. The site falls back to bundled prices on a KV outage. A deployment reuses saved histories for existing symbols. New tickers enter the next refresh from the checked-in baseline.
+The `INDEX_DATA` binding in [wrangler.jsonc](../wrangler.jsonc) holds three versioned values. `snapshot:v1` holds current prices and confirmed exits together, `scan:v1` holds private rotation state and source data, and `review:v1` holds the public report. KV propagation can take a short time. The site falls back to bundled prices on a KV outage. A deployment reuses saved histories for existing symbols. New tickers enter the next refresh from the checked-in baseline. The old [GitHub baseline refresh](../.github/workflows/prices.yml) can only be started manually.
 
 To inspect the full live snapshot, request [prices.json](https://co-dex.io/ai-casualty-index/prices.json) with `Accept: application/vnd.ai-casualty-index+json`. Ordinary requests return only the live ticker map. When updating the local baseline, preserve the final series and filing for every retired ticker. Move any manually curated archive into the static data before removing it from the baseline.
 
