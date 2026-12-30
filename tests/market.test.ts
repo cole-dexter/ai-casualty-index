@@ -138,6 +138,9 @@ test('each reviewed company has evidence, a source, a logo and ordered closing p
     const quotes = stock.archive ? archived[t] : data[t]
     assert.ok(quotes.length && existsSync('public/logos/' + t + '.svg'), t)
     assert.ok(note && source && new URL(url).protocol === 'https:', t)
+    for (const link of stock.related ?? []) {
+      assert.ok(link.title && new URL(link.url).protocol === 'https:', t)
+    }
     assert.ok(['specific', 'demand', 'indirect'].includes(evidence), t)
     assert.ok(
       quotes.every(([d, v], i) => v > 0 && Number.isFinite(v) && (i === 0 || quotes[i - 1][0] < d)),
@@ -170,4 +173,19 @@ test('Getty Images covers every NYSE session from the listing through the final 
   assert.equal(event.downDays, 126)
   assert.equal(event.recoveredOn, null)
   assert.equal(event.threeYear?.toFixed(2), '-98.69')
+})
+
+test('LivePerson covers five years through its last Nasdaq close, adjusted for its reverse split', () => {
+  const { LPSN }: History = JSON.parse(readFileSync('src/archived-prices.json', 'utf8'))
+  const { ADBE }: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
+  const sessions = ADBE.map(([d]) => d).filter((d) => d >= '2021-09-03' && d <= '2026-09-03')
+  assert.deepEqual(LPSN.map(([d]) => d), sessions)
+  const event = screen(LPSN, stocks.find((c) => c.ticker === 'LPSN')!)!
+  assert.deepEqual(LPSN[event.start], ['2025-08-11', 17.85])
+  assert.deepEqual(LPSN[event.end], ['2025-08-12', 14.469])
+  assert.deepEqual(LPSN.at(-1), ['2026-09-03', 3.1])
+  assert.equal(event.sessions, 267)
+  assert.equal(event.downDays, 126)
+  assert.equal(event.recoveredOn, null)
+  assert.equal(event.threeYear?.toFixed(2), '-95.00')
 })

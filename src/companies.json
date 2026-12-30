@@ -861,5 +861,223 @@
     "url": "https://stockstory.org/us/stocks/nasdaq/xrx/news/why-up-down/xerox-accenture-ibm-kyndryl-and-equifax-shares-are-falling-what-you-need-to-know",
     "evidence": "indirect",
     "date": "2026-02-03"
+  },
+  {
+    "ticker": "DAVA",
+    "name": "Endava",
+    "sector": "IT services",
+    "selloff": [
+      "2025-11-10",
+      "2025-11-11"
+    ],
+    "note": "Endava said AI helped teams finish work faster, cutting revenue on contracts billed by the hour. New AI projects offset some of the loss. A customer credit and deals that failed to close also hurt results.",
+    "source": "Endava earnings call via Stock Analysis",
+    "url": "https://stockanalysis.com/stocks/dava/transcripts/382771-q1-2026/",
+    "evidence": "demand",
+    "date": "2025-11-11"
+  },
+  {
+    "ticker": "TEAD",
+    "name": "Teads",
+    "sector": "Media",
+    "selloff": [
+      "2025-11-05",
+      "2025-11-06"
+    ],
+    "note": "Teads said AI summaries were accelerating the decline in publisher page views, reducing opportunities to show ads. The company also missed profit targets while integrating its merger with Outbrain.",
+    "source": "Teads earnings call via Stock Analysis",
+    "url": "https://stockanalysis.com/stocks/tead/transcripts/371918-q3-2025/",
+    "evidence": "demand",
+    "date": "2025-11-06"
+  },
+  {
+    "ticker": "RGP",
+    "name": "Resources Connection",
+    "sector": "IT services",
+    "selloff": [
+      "2026-01-07",
+      "2026-01-08"
+    ],
+    "note": "Management said clients were using AI for routine accounting work such as reconciliation and receivables. Demand for senior specialists held up better. The company also reported lower sales and a quarterly loss.",
+    "source": "RGP earnings call via Stock Analysis",
+    "url": "https://stockanalysis.com/stocks/rgp/transcripts/367608-q2-2026/",
+    "evidence": "demand",
+    "date": "2026-01-07"
+  },
+  {
+    "ticker": "CNXC",
+    "name": "Concentrix",
+    "sector": "IT services",
+    "selloff": [
+      "2024-02-27",
+      "2024-02-28"
+    ],
+    "note": "Klarna said its AI assistant handled the workload of 700 agents. The claim raised fears that clients would outsource fewer support requests to companies like Concentrix. Klarna’s estimate drew scrutiny.",
+    "source": "En-Contact",
+    "url": "https://en-contact.com/klarna-ai-and-the-teleperformance-share-price-a-festival-of-fake-news",
+    "evidence": "specific",
+    "date": "2024-03-04"
+  },
+  {
+    "ticker": "NICE",
+    "name": "NiCE",
+    "sector": "Software",
+    "selloff": [
+      "2025-11-17",
+      "2025-11-18"
+    ],
+    "note": "Analysts cut price targets after NiCE outlined plans to expand AI in its customer service software. Morgan Stanley warned that the investment could squeeze margins and free cash flow.",
+    "source": "The Motley Fool",
+    "url": "https://www.fool.com/investing/2025/11/18/why-nice-stock-crumbled-today/",
+    "evidence": "specific",
+    "date": "2025-11-18"
+  },
+  {
+    "ticker": "ANGI",
+    "name": "Angi",
+    "sector": "Commerce",
+    "selloff": [
+      "2026-05-05",
+      "2026-05-06"
+    ],
+    "note": "Angi withdrew guidance as it shifted engineers to AI tools for homeowners and contractors. Management warned that the switch could cost near-term revenue. A sales miss and a quarterly loss also weighed on shares.",
+    "source": "Angi earnings call via The Motley Fool",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/05/06/angi-angi-q1-2026-earnings-call-transcript/",
+    "evidence": "specific",
+    "date": "2026-05-06",
+    "related": [
+      {
+        "title": "Market reaction",
+        "url": "https://stockstory.org/us/stocks/nasdaq/angi/news/why-up-down/why-angi-angi-stock-is-falling-today-2"
+      }
+    ]
+  },
+  {
+    "ticker": "PINS",
+    "name": "Pinterest",
+    "sector": "Media",
+    "selloff": [
+      "2025-12-31",
+      "2026-02-03"
+    ],
+    "note": "Investors worried that more advanced AI platforms could compete with Pinterest for people looking for ideas and products. Pinterest announced layoffs to shift resources toward AI. The chart measures the year-to-date slide through the close before the report.",
+    "source": "The Guardian",
+    "url": "https://www.theguardian.com/technology/2026/feb/04/pinterest-sacks-two-engineers-for-software-identify-fired-workers",
+    "evidence": "specific",
+    "date": "2026-02-04"
+  },
+  {
+    "ticker": "WPP",
+    "name": "WPP",
+    "sector": "Media",
+    "selloff": [
+      "2025-02-26",
+      "2026-02-26"
+    ],
+    "note": "Investors questioned whether WPP could match rivals’ AI advertising tools. WPP also lost major clients in the US and UK and saw weaker demand in China. The chart tracks its US shares over the year ending with its restructuring announcement.",
+    "source": "The Guardian",
+    "url": "https://www.theguardian.com/business/2026/feb/26/wpp-merge-ad-agencies-cut-jobs-ai-threat-advertising",
+    "evidence": "specific",
+    "date": "2026-02-26",
+    "related": [
+      {
+        "title": "Investor reaction",
+        "url": "https://www.theguardian.com/business/2025/oct/20/whats-gone-wrong-at-wpp-crown-slips-worlds-biggest-advertising-group"
+      }
+    ]
+  },
+  {
+    "ticker": "INFY",
+    "name": "Infosys",
+    "sector": "IT services",
+    "selloff": [
+      "2026-02-11",
+      "2026-02-12"
+    ],
+    "note": "Infosys’s US shares fell as investors reassessed how much clients would pay for outsourced IT work after Anthropic released new automation tools. Infosys later said AI put pressure on contract prices while opening up new work.",
+    "source": "Angel One",
+    "url": "https://www.angelone.in/news/market-updates/infosys-and-wipro-adrs-drop-up-to-10-amid-global-ai-selloffs",
+    "evidence": "specific",
+    "date": "2026-02-13",
+    "related": [
+      {
+        "title": "Infosys earnings call",
+        "url": "https://www.fool.com/earnings/call-transcripts/2026/07/23/infosys-infy-q1-2027-earnings-call-transcript/"
+      }
+    ]
+  },
+  {
+    "ticker": "WIT",
+    "name": "Wipro",
+    "sector": "IT services",
+    "selloff": [
+      "2026-02-02",
+      "2026-02-12"
+    ],
+    "note": "Wipro’s US shares fell in two waves as new AI tools raised concerns about the fees clients pay for IT services. Wipro later said clients were cutting traditional support budgets to fund AI projects.",
+    "source": "Angel One",
+    "url": "https://www.angelone.in/news/market-updates/infosys-and-wipro-adrs-drop-up-to-10-amid-global-ai-selloffs",
+    "evidence": "specific",
+    "date": "2026-02-13",
+    "related": [
+      {
+        "title": "The Economic Times · Feb 5",
+        "url": "https://economictimes.indiatimes.com/markets/stocks/news/infosys-wipro-shares-in-focus-as-us-listed-adrs-extend-losses-down-over-3-whats-happening/articleshow/127921777.cms"
+      },
+      {
+        "title": "Wipro earnings call",
+        "url": "https://www.fool.com/earnings/call-transcripts/2026/07/16/wipro-wit-q1-2027-earnings-call-transcript/"
+      }
+    ]
+  },
+  {
+    "ticker": "TRIP",
+    "name": "Tripadvisor",
+    "sector": "Travel",
+    "selloff": [
+      "2026-02-11",
+      "2026-02-12"
+    ],
+    "note": "Tripadvisor said AI Overviews in search results were reducing casual visits to its website. Traffic from new AI partnerships remained small.",
+    "source": "Tripadvisor earnings call via The Motley Fool",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/02/12/tripadvisor-trip-q4-2025-earnings-transcript/",
+    "evidence": "demand",
+    "date": "2026-02-12"
+  },
+  {
+    "ticker": "HCKT",
+    "name": "The Hackett Group",
+    "sector": "IT services",
+    "selloff": [
+      "2026-05-05",
+      "2026-05-06"
+    ],
+    "note": "The Hackett Group said clients delayed decisions as they weighed the return on AI investments. Broader economic uncertainty also slowed demand.",
+    "source": "Hackett earnings call via Stock Analysis",
+    "url": "https://stockanalysis.com/stocks/hckt/transcripts/558708-q1-2026/",
+    "evidence": "demand",
+    "date": "2026-05-05"
+  },
+  {
+    "ticker": "LPSN",
+    "name": "LivePerson",
+    "sector": "Software",
+    "selloff": [
+      "2025-08-11",
+      "2025-08-12"
+    ],
+    "note": "LivePerson cut its revenue outlook as bookings slowed. Its CEO said smaller AI chatbot vendors made it harder to expand contracts and win new customers. Longer buying cycles and concerns about LivePerson’s finances also delayed deals.",
+    "source": "LivePerson earnings call via Stock Analysis",
+    "url": "https://stockanalysis.com/stocks/lpsn/transcripts/343721-q2-2025/",
+    "evidence": "demand",
+    "date": "2025-08-11",
+    "archive": {
+      "exchange": "Nasdaq",
+      "lastClose": "2026-09-03",
+      "summary": "LivePerson later reported that new approval requirements for AI projects were slowing sales. SoundHound AI acquired the company on Sep 4, 2026. The chart ends at LivePerson’s last Nasdaq close of $3.10.",
+      "transcript": "https://stockanalysis.com/stocks/lpsn/transcripts/373732-q3-2025/",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1102993/000119312526383671/d112155d8k.htm",
+      "prices": "https://stockanalysis.com/stocks/lpsn/history/"
+    }
   }
 ]

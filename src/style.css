@@ -57,12 +57,12 @@ nav :is(a,button) { width:calc(18px + 2 * var(--gap)); height:40px; margin:-8px 
 nav button:enabled:hover,nav a:hover,footer :is(a,button):hover,.search button:hover { color:var(--ink) }
 .github-link svg { overflow:visible }
 .git-branch { transform:scaleX(0) }
-.meta button,footer span :is(a,button),section :is(button,a),.empty button {
+.meta a,footer span :is(a,button),section :is(button,a),.empty button {
   text-decoration:underline;
   text-decoration-color:var(--rule);
   text-underline-offset:3px;
 }
-.meta button:hover,footer span :is(a,button):hover,section :is(button,a):hover,.empty button:hover {
+.meta a:hover,footer span :is(a,button):hover,section :is(button,a):hover,.empty button:hover {
   text-decoration-color:currentColor;
   color:var(--ink);
 }
@@ -163,14 +163,16 @@ option { background:var(--bg); color:var(--ink) }
 .list-head div { display:flex; justify-content:space-between }
 .list-head button { justify-self:start; text-transform:inherit }
 .list-head button:hover,.list-head [aria-pressed=true] { color:var(--ink) }
+.former { scroll-margin-top:3.2rem }
 .former > h2 { margin-bottom:1rem; font-size:.92rem }
 #companies:not(:empty) ~ .former { margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--rule) }
 .former .listing-history { margin:0; border:0; align-self:center }
 .former .listing-history h3 { margin-top:0 }
 .former .cards { column-gap:1.5rem }
+.former > div + div { border-top:1px solid var(--rule); margin-top:1.5rem; padding-top:1.5rem }
+.former > .rows + .rows { border:0; padding:0 }
 .former .rows .listing-history { margin-top:.6rem }
 .archive-label { font-size:.84rem; color:var(--muted); margin-top:.55rem }
-.method p + p { margin-top:.8rem }
 
 /* Price history */
 .chart { color:var(--ink) }
@@ -205,7 +207,12 @@ dialog {
   width:100%;
 }
 dialog::backdrop { background:rgba(0,0,0,.42) }
-.modal-content { padding:1.75rem; position:relative }
+.modal-content { --inset:1.75rem; padding:var(--inset); position:relative }
+.modal-heading {
+  position:sticky; top:0; z-index:1; background:var(--bg);
+  margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0;
+  padding:var(--inset) var(--inset) .65rem;
+}
 .close { position:absolute; top:1.15rem; right:1.15rem; width:2.6rem; height:2.6rem }
 .close:hover { background:var(--highlight) }
 dialog .identity,dialog .excluded h2 { padding-right:2.25rem }
@@ -217,6 +224,16 @@ dialog .identity,dialog .excluded h2 { padding-right:2.25rem }
 .caption { margin-top:.8rem; font-size:.82rem; text-align:center; color:var(--muted) }
 section { margin-top:1.4rem; border-top:1px solid var(--rule); font-size:.9rem }
 section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
+.method-count { color:var(--muted); font-size:.86rem; text-wrap:balance }
+.method-count span { white-space:nowrap }
+.method section { margin-top:1rem }
+.method h3 { margin-top:1rem }
+.method p + p { margin-top:.65rem }
+.method strong { font-size:inherit }
+.method dl { display:grid; grid-template-columns:max-content 1fr; gap:.7rem 1.6rem; margin:.65rem 0 0 }
+.method dt { color:var(--muted) }
+.method dd { margin:0 }
+.method .sources { border-top:1px solid var(--rule); padding-top:1.2rem }
 .sources { font-size:.86rem; gap:.8rem; margin-top:1.3rem; flex-wrap:wrap; color:var(--muted) }
 .loss { color:var(--loss); margin-left:.45rem }
 .dates { color:var(--muted); font-size:.82rem; margin:0 0 .6rem }
@@ -287,6 +304,8 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   .rows .change { font-size:.85rem }
 }
 @media (max-width:680px) {
+  .meta { gap:.25rem .55rem; font-size:.78rem }
+  .meta > span + span::before { margin-right:.55rem }
   .toolbar { display:grid; grid-template-columns:1fr auto; gap:0 .5rem }
   .filters { grid-column:1/-1; grid-row:1; margin:0; gap:1.5rem }
   .robot { width:28% }
@@ -300,7 +319,10 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   .list-head { display:flex; justify-content:space-between; padding-right:0 }
   .list-head span { display:none }
   .list-head div { gap:1rem }
-  .modal-content { padding:1.3rem 1rem }
+  .modal-content { --inset:1rem; padding-block:1.3rem }
+  .modal-heading { margin-top:-1.3rem; padding-top:1.3rem }
+  .method dl { display:block }
+  .method dt { margin:.85rem 0 .2rem }
   .close { right:.45rem; top:.8rem }
   .detail-bar { flex-direction:column; align-items:stretch; gap:.75rem }
   .detail-bar .ranges { justify-content:space-between }
@@ -321,10 +343,9 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   .intro { position:relative; display:block; margin:1.25rem 0 .8rem }
   .intro p { width:60%; font-size:.88rem; min-height:3.2rem }
   .robot { position:absolute; width:38%; right:-3px; top:0; max-height:4.4rem }
-  .meta { margin-top:.7rem; gap:.25rem .55rem; font-size:.78rem }
-  .meta > span + span::before { margin-right:.55rem }
+  .meta { margin-top:.7rem }
+  .meta a { margin-left:auto }
   .meta .total { position:absolute; clip-path:inset(50%) }
-  .meta button { margin-left:auto }
   .rows .identity { gap:.6rem }
   .rows .mark { width:1.4rem; height:1.4rem }
   .rows h2,.rows .price strong { font-size:.92rem }
@@ -333,6 +354,9 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   .ranges button { font-size:.88rem }
   .event-heading { margin-bottom:.5rem }
   footer { font-size:.82rem; flex-wrap:wrap; gap:.75rem }
+}
+@media (max-width:365px) {
+  .meta a svg { display:none }
 }
 @media (max-width:385px) {
   .ranges { gap:.9rem }

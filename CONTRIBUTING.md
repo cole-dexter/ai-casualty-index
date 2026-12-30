@@ -10,11 +10,11 @@ For a site bug, [open an issue](https://github.com/cole-dexter/ai-casualty-index
 
 1. Review the [inclusion criteria](README.md#how-companies-qualify). Check that the ticker refers to the same security throughout the window. Use the dates established by the source. If the stock recovered, a new decline needs fresh evidence.
 2. Use `npm run refresh -- TICKER` to fetch the daily closing history. Keep all companies on the same latest trading date.
-3. Add an entry to `src/companies.json`. Use an existing sector when possible. For `selloff`, give the ISO dates of the two closing prices used in the calculation. Use `date` for the publication date. Write the note in your own words. Set `evidence` to `demand` when management links weaker demand or buying delays to AI, `specific` for a documented risk to a particular product or revenue stream, or `indirect` for weaker links. Indirect cases stay outside the published index. Membership is calculated from the evidence and closing prices.
+3. Add an entry to `src/companies.json`. Use an existing sector when possible. For `selloff`, give the ISO dates of the two closing prices used in the calculation. Use `date` for the publication date. Write the note in your own words. Set `evidence` to `demand` when management links weaker demand, lost traffic, fewer billable hours or buying delays to AI, `specific` for a documented risk to a particular product, revenue stream or margin, or `indirect` for weaker links. Indirect cases stay outside the published index. Use `related` for supporting reports, particularly when a window spans multiple events.
 4. Supply a monochrome, transparent SVG at `public/logos/TICKER.svg`. Use only static shapes and paths, without scripts or remote resources. Add attribution to [LOGOS.md](LOGOS.md).
 5. Verify the chart, source and light and dark themes. Include the supporting report in your pull request.
 
-For a delisted stock, check the same criteria at its last exchange close. If it qualifies, follow the GETY record in `src/companies.json`. Provide the final trading date and exchange, subsequent ticker, and sources for the business impact and delisting. Store only the listed sessions in `src/archived-prices.json` under the original ticker and keep it out of the daily snapshot.
+For a delisted stock, check the same criteria at its last exchange close. If it qualifies, follow the GETY or LPSN record in `src/companies.json`. Provide the final trading date and exchange, a subsequent ticker if applicable, and sources for the business impact and delisting. Store only the listed sessions in `src/archived-prices.json` under the original ticker and keep it out of the daily snapshot.
 
 ## Check a change
 

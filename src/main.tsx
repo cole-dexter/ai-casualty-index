@@ -6,6 +6,7 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
+  BookOpen,
   ChevronDown,
   Download,
   House,
@@ -45,7 +46,7 @@ type Selection = Stock & ReturnType<typeof performance>
 const archived: History = JSON.parse(archivedPrices)
 const listedCount = universe.filter((company) => !company.archive).length
 const evidenceLabel = (stock: Stock) =>
-  stock.evidence === 'demand' ? 'Company reported weaker demand' : 'Investor concern'
+  stock.evidence === 'demand' ? 'Reported impact' : 'Investor concern'
 const query = new URLSearchParams(location.search)
 const sortFields = { name: 'Company', price: 'Price', change: 'Change' }
 const evidenceFilters = { '': 'All evidence', demand: 'Reported impact', specific: 'Investor concern' }
@@ -248,7 +249,17 @@ function Card({ stock, list, open }: { stock: Selection; list: boolean; open: ()
   )
 }
 
-function Modal({ close, children, label }: { close: () => void; children: ReactNode; label: string }) {
+function Modal({
+  close,
+  children,
+  label,
+  heading,
+}: {
+  close: () => void
+  children: ReactNode
+  label: string
+  heading?: ReactNode
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -265,9 +276,12 @@ function Modal({ close, children, label }: { close: () => void; children: ReactN
       }}
     >
       <div className="modal-content">
-        <button className="close" aria-label="Close" onClick={close} autoFocus>
-          <X size={20} />
-        </button>
+        <div className={heading ? 'modal-heading' : undefined}>
+          {heading}
+          <button className="close" aria-label="Close" onClick={close} autoFocus>
+            <X size={20} />
+          </button>
+        </div>
         {children}
       </div>
     </dialog>
@@ -289,8 +303,8 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
       <Identity stock={stock} />
       {archive && (
         <p className="archive-label">
-          Former {archive.exchange} listing · through {displayDate(archive.lastClose)} · later traded as{' '}
-          {archive.laterTicker}
+          Former {archive.exchange} listing · through {displayDate(archive.lastClose)}
+          {archive.laterTicker && ' · later traded as ' + archive.laterTicker}
         </p>
       )}
       <div className="detail-bar">
@@ -348,6 +362,11 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
           <a href={url} target="_blank" rel="noreferrer">
             {source} · {displayDate(date)} <ArrowUpRight size={15} />
           </a>
+          {company.related?.map(({ title, url }) => (
+            <a key={url} href={url} target="_blank" rel="noreferrer">
+              {title} <ArrowUpRight size={15} />
+            </a>
+          ))}
           <a
             href={archive?.prices ?? 'https://finance.yahoo.com/quote/' + ticker + '/history/'}
             target="_blank"
@@ -362,68 +381,96 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
   )
 }
 
-function Methodology({ count }: { count: number }) {
+function Methodology({
+  count,
+  former,
+  visible,
+  period,
+}: {
+  count: number
+  former: number
+  visible: Selection[]
+  period: Period
+}) {
   return (
     <div className="method">
-      <h2>methodology</h2>
+      <p className="method-count">
+        {count} of {listedCount} current listings qualify
+        {former > 0 && <span> · {former} former {former === 1 ? 'listing' : 'listings'}</span>}
+      </p>
       <section>
-        <h3>
-          {count} of {listedCount} companies qualify
-        </h3>
+        <h3>Which declines count?</h3>
+        <dl>
+          <dt>Selloff</dt>
+          <dd>
+            A disclosure or report links a drop of at least 5% to an AI risk specific to the
+            company. A sector dip alone is insufficient. We use the prior close for a one-day
+            drop or the window in the report.
+          </dd>
+          <dt>Three-year loss</dt>
+          <dd>
+            Shares are down at least 20% at the latest close and on at least {minimumDownDays} of
+            the last {observationDays} trading days. We compare each close with its own level three
+            years earlier.
+          </dd>
+          <dt>Follow-up</dt>
+          <dd>
+            At least {observationDays} trading days have passed since the selloff ended. Shares
+            remain at least 20% below the pre-selloff close.
+          </dd>
+          <dt>Recovery</dt>
+          <dd>
+            After {recoveryDays} consecutive closes at or above the pre-selloff price, we retire
+            that event. A later drop needs fresh evidence.
+          </dd>
+        </dl>
+      </section>
+      <section>
+        <h3>What does the evidence show?</h3>
         <p>
-          We look for a selloff of at least 5% in a US-listed stock. A disclosure or published report
-          must connect it to an AI risk to the company’s products or revenue. A sector-wide dip alone
-          doesn’t qualify.
-        </p>
-        <h3>What counts as evidence?</h3>
-        <p>
-          “Reported impact” means the company linked weaker demand or delays to AI. “Investor concern”
-          covers risks investors or analysts identified.
-        </p>
-        <h3>Has the decline lasted?</h3>
-        <p>
-          The stock must be down at least 20% over three years, both today and on at least{' '}
-          {minimumDownDays} of the last {observationDays} trading days. We compare each close with its
-          level three years earlier. Shorter histories don’t count.
-        </p>
-        <h3>What if the stock recovers?</h3>
-        <p>
-          We wait {observationDays} trading days after the selloff ends. The latest price must still be
-          at least 20% below the starting close. After {recoveryDays} consecutive closes at or above that
-          price, a later decline needs new evidence.
-        </p>
-        <h3>How much of the loss came from AI?</h3>
-        <p>
-          Prices alone can’t separate AI’s impact from earnings, rates or other news. We chose these
-          thresholds to screen for lasting losses. We recheck them after every price update, regardless
-          of the chart range.
-        </p>
-        <h3>Data and coverage</h3>
-        <p>
-          Former listings appear separately if they qualified at their final exchange close. Their
-          charts end on that date. Later over-the-counter trades are excluded. Counts and CSV exports
-          cover current listings only.
+          <strong>Reported impact</strong> means the company linked AI to lost traffic, fewer
+          billable hours, weaker demand or delays. <strong>Investor concern</strong> covers a
+          specific risk to products, sales or margins that investors are weighing.
         </p>
         <p>
-          Daily US dollar closing prices come from{' '}
-          <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer">
-            Yahoo Finance <ArrowUpRight size={15} />
-          </a>
-          ,{' '}
-          <a href="https://stockanalysis.com/" target="_blank" rel="noreferrer">
-            Stock Analysis <ArrowUpRight size={15} />
+          Charts show the full price change. Earnings, interest rates and other news can also
+          move a stock. We can’t isolate AI’s share of the loss.
+        </p>
+      </section>
+      <section>
+        <h3>Coverage and prices</h3>
+        <p>
+          We recheck selected US stocks and depositary receipts with every price update, regardless
+          of chart range. We assess former listings at their final exchange close and exclude later
+          over-the-counter trades.
+        </p>
+        <p>
+          Daily USD closes from{' '}
+          <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer">Yahoo Finance</a>,{' '}
+          <a href="https://stockanalysis.com/" target="_blank" rel="noreferrer">Stock Analysis</a> and{' '}
+          <a href="https://www.nasdaq.com/market-activity/stocks/screener" target="_blank" rel="noreferrer">
+            Nasdaq
           </a>{' '}
-          and{' '}
+          reflect splits and exclude dividends. Returns use the close on or before the start date.
+          YTD starts at the prior year’s final close.
+        </p>
+        <div className="sources">
           <a
-            href="https://www.nasdaq.com/market-activity/stocks/screener"
+            href="https://github.com/cole-dexter/ai-casualty-index/blob/main/docs/coverage-review.md"
             target="_blank"
             rel="noreferrer"
           >
-            Nasdaq <ArrowUpRight size={15} />
+            Coverage review <ArrowUpRight size={15} />
           </a>
-          . We adjust for splits and exclude dividends. Returns use the close on or before the start
-          date. YTD starts at the prior year’s last close. Coverage is curated and incomplete.
-        </p>
+          <button
+            disabled={!visible.length}
+            onClick={() => exportCSV(visible, period)}
+            aria-label="Export CSV"
+            title="Export filtered current listings as CSV"
+          >
+            <Download size={15} /> Export CSV ({visible.length} current · {period})
+          </button>
+        </div>
       </section>
     </div>
   )
@@ -566,6 +613,7 @@ function App({ data }: { data: History }) {
     }
   }, [searchTerm, sector, evidence, period, stocks, sort])
   const onlyFormer = !visible.length && former.length > 0 && filtered
+  const archiveLink = former.length + (former.length === 1 ? ' former listing' : ' former listings')
   const dates = reviewed.filter((c) => !c.archive).map((c) => c.quotes.at(-1)![0]).sort()
   const asOf = dates[0]
 
@@ -583,6 +631,7 @@ function App({ data }: { data: History }) {
     )
   }, [term, sector, evidence, period, list])
   useEffect(() => {
+    if (location.hash === '#former') document.getElementById('former')?.scrollIntoView()
     function sync() {
       setSelected(location.hash.slice(1))
     }
@@ -611,6 +660,7 @@ function App({ data }: { data: History }) {
     setSelected(id)
   }
   function searchFor(value: string) {
+    if (location.hash === '#former') history.replaceState(null, '', location.pathname + location.search)
     setTerm(value)
     // Keep the first result in view when typing in the sticky search bar.
     if (main.current && main.current.getBoundingClientRect().top < 0) main.current.scrollIntoView()
@@ -633,13 +683,8 @@ function App({ data }: { data: History }) {
           <span aria-hidden="true">•</span>
           <RepositoryLink />
           <span aria-hidden="true">•</span>
-          <button
-            disabled={!visible.length}
-            onClick={() => exportCSV(visible, period)}
-            aria-label="Export CSV"
-            title="Export filtered current listings as CSV"
-          >
-            <Download size={18} />
+          <button onClick={() => open('methodology')} aria-label="Methodology" title="Methodology">
+            <BookOpen size={18} />
           </button>
           <span aria-hidden="true">•</span>
           <Theme />
@@ -685,7 +730,7 @@ function App({ data }: { data: History }) {
             <div className="meta">
               <span aria-live="polite">
                 {onlyFormer ? (
-                  former.length + (former.length === 1 ? ' former listing' : ' former listings')
+                  archiveLink
                 ) : (
                   <>
                     {filtered ? visible.length + ' of ' : ''}
@@ -703,7 +748,11 @@ function App({ data }: { data: History }) {
                   <time dateTime={asOf}>{displayDate(asOf)}</time>
                 </span>
               )}
-              <button onClick={() => open('methodology')}>methodology</button>
+              {!!former.length && !onlyFormer && (
+                <a href="#former" aria-label={'Jump to ' + archiveLink}>
+                  archive ({former.length}) <ArrowDown size={13} />
+                </a>
+              )}
             </div>
           </div>
           <Robot />
@@ -796,12 +845,17 @@ function App({ data }: { data: History }) {
         </button>
       </footer>
       {selected === 'methodology' && (
-        <Modal close={close} label="Methodology">
-          <Methodology count={currentCount} />
+        <Modal close={close} label="Methodology" heading={<h2>methodology</h2>}>
+          <Methodology
+            count={currentCount}
+            former={stocks.length - currentCount}
+            visible={visible}
+            period={period}
+          />
         </Modal>
       )}
       {company && (
-        <Modal close={close} label={company.name + ' details'}>
+        <Modal key={company.ticker} close={close} label={company.name + ' details'}>
           {company.assessment.reason ? (
             <OutsideIndex stock={company} />
           ) : (
