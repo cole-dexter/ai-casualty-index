@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Track share prices of public companies hit by AI-related selloffs. Explore historical charts, drawdowns and reporting on each company." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://co-dex.io/ai-casualty-index/" />
+  <title>AI Casualty Index — co-dex.io</title>
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('codex-theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    } catch {}
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
