@@ -70,7 +70,8 @@ async function scan(state: State, now: Date, seeds: string[]) {
   const candidates = recent.flatMap(r => r.candidate ? [r.candidate] : [])
     .sort((a,b) => Number(!!b.events[0].filing) - Number(!!a.events[0].filing) || a.threeYear - b.threeYear)
   const errors = recent.filter(c => c.error).length
-  return { size: pool.length, checked: recent.length - errors, errors, candidates }
+  const succeeded = batch.some(p => !state.checks[p.ticker].error)
+  return { succeeded, size: pool.length, checked: recent.length - errors, errors, candidates }
 }
 
 export async function run(env: Env, now: Date) {
@@ -91,8 +92,10 @@ export async function run(env: Env, now: Date) {
   if (state.pricesAt !== target) state.attempts = 0
   // One close per trading session, plus bounded retries for late data. Also
   // inspect removals on non-trading days and reconcile new code deployments.
-  if (!saved || first || !state.attempts || (state.missing.length && state.attempts < 5) ||
-      active.some(c => !saved.prices[c.ticker] && !saved.retired[c.ticker])) {
+  const morning = now.getUTCHours() === 12 && now.getUTCMinutes() < 30
+  const refresh = !saved || first || !state.attempts || (state.missing.length && (state.attempts < 5 || morning)) ||
+    active.some(c => !saved.prices[c.ticker] && !saved.retired[c.ticker] && !state.missing.includes(c.ticker))
+  if (refresh) {
     const response = await env.ASSETS.fetch(base + 'prices.json')
     if (!response.ok) throw new Error('Missing baseline prices')
     const baseline = await response.json<History>()
@@ -113,7 +116,7 @@ export async function run(env: Env, now: Date) {
   })
   const csv = await env.ASSETS.fetch(base + 'screen.csv')
   const seeds = csv.ok ? (await csv.text()).split('\n').slice(1).map(s => s.split(',')[0]) : []
-  const result = await scan(state, now, seeds)
+  const { succeeded, ...result } = await scan(state, now, seeds)
   const report = {
     updated: now.toISOString(), asOf: Object.values(snapshot.prices)[0]?.at(-1)?.[0],
     sources: state.catalog.sources, ...result, archive, pending: state.pending, missing: state.missing,
@@ -121,9 +124,9 @@ export async function run(env: Env, now: Date) {
   await kv.put('scan:v1', JSON.stringify(state))
   // A provider-wide outage cannot replace the last successful screen with
   // an empty list. The timestamp on the public report stays unchanged.
-  if (result.checked) await kv.put(reviewKey, JSON.stringify(report))
+  if (succeeded) await kv.put(reviewKey, JSON.stringify(report))
   console.log(JSON.stringify({ event: 'coverage', ...report, candidates: result.candidates.length }))
-  if (!result.checked || (state.missing.length && state.attempts === 5))
+  if (!succeeded || (refresh && state.missing.length && state.attempts >= 5))
     throw new Error('Incomplete market data. Check the coverage log for unavailable symbols.')
 }
 

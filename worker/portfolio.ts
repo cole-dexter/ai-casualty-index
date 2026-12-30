@@ -14,7 +14,8 @@ export function mergeSnapshot(base: History, saved: Snapshot | null): Snapshot {
   for (const [ticker, quotes] of Object.entries(base)) {
     const prior = saved?.prices[ticker]
     if (saved?.retired[ticker]) retired[ticker] = saved.retired[ticker]
-    else prices[ticker] = prior && prior.at(-1)![0] >= quotes.at(-1)![0] ? prior : quotes
+    // A verified correction (for example a split) can replace the same day.
+    else prices[ticker] = prior && prior.at(-1)![0] > quotes.at(-1)![0] ? prior : quotes
   }
   return { prices, retired }
 }
@@ -76,7 +77,16 @@ export async function updatePortfolio(
   }
   for (const ticker of failed) if (retired[ticker]) delete staged[ticker]
   const missing = Object.keys(staged).filter(t => staged[t].at(-1)![0] !== target)
-  // Keep publication atomic even during gaps or splits. Confirmed archive
-  // changes can be published independently of the next complete session.
+  // A new ticker can come from an older baseline than the live snapshot.
+  // If catch-up fails, hold that addition until all prices share a date.
+  // Verified exits still take effect, including during a quote outage.
+  if (missing.length) {
+    const latest = Object.values(prices).map(q => q.at(-1)![0]).sort().at(-1)
+    for (const [symbol, quotes] of Object.entries(prices)) {
+      if (quotes.at(-1)![0] === latest) continue
+      delete prices[symbol]
+      if (!missing.includes(symbol)) missing.push(symbol)
+    }
+  }
   return { snapshot: { prices: missing.length ? prices : staged, retired }, pending, missing }
 }

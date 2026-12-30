@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { screen, type Quote } from '../src/market.ts'
 import { mergeSnapshot, updatePortfolio } from '../worker/portfolio.ts'
 import { emptyCatalog, findEvents, nextBatch, prospects } from '../worker/screening.ts'
-import worker from '../worker/index.ts'
+import worker, { run } from '../worker/index.ts'
 
 const now = new Date('2026-12-30T23:17:00Z')
 const listings = [{ ticker: 'ONE', name: 'One' }, { ticker: 'TWO', name: 'Two' }]
@@ -52,6 +52,23 @@ test('a delisting missed by the feed is checked when history stops', async () =>
   assert.deepEqual(Object.keys(result.snapshot.prices), ['TWO'])
 })
 
+test('a delayed new symbol cannot change the snapshot date, and corrections can replace the same close', async () => {
+  const saved = { prices: { ONE: series }, retired: {} }
+  const earlier = { ONE: series.slice(0, 1), TWO: series.slice(0, 1) }
+  const merged = mergeSnapshot(earlier, saved)
+  const held = await updatePortfolio(merged, listings, [], new Date('2026-12-30T12:17:00Z'), {
+    checkDelisting: async () => ({ status: 'none', reason: 'Still listed' }),
+    refreshBatch: async () => { throw new Error('missing quote') },
+    refreshChunk: async prices => ({ prices, errors: { TWO: 'late' } }),
+  })
+  assert.deepEqual(held.snapshot, saved)
+  assert.deepEqual(held.missing, ['TWO'])
+  assert.deepEqual(mergeSnapshot(earlier, held.snapshot).prices.TWO, earlier.TWO)
+  const corrected = { ONE: [['2026-12-28', 5.5], ['2026-12-29', 5]] as Quote[] }
+  assert.deepEqual(mergeSnapshot(corrected, saved).prices, corrected)
+  assert.deepEqual(mergeSnapshot({ ONE: earlier.ONE }, saved), saved)
+})
+
 const lead = {
   name: 'Example Inc', symbol: 'ABC', date: '2025-08-11', strength: 'specific' as const,
   url: 'https://www.sec.gov/example', phrase: 'AI disruption', form: '8-K' as const,
@@ -97,4 +114,61 @@ test('the GET endpoints serve one snapshot and never allow a public refresh', as
   assert.equal((await worker.fetch(new Request(path, { method: 'POST' }), env)).status, 405)
   env.INDEX_DATA.get = async () => null
   assert.equal(await (await worker.fetch(req, env)).text(), 'fallback')
+})
+
+test('the scheduled handler rotates batches, preserves the last report on outage and retries delayed prices before open', async t => {
+  const day = '2026-12-31'
+  const target = '2026-12-30'
+  const catalog = emptyCatalog()
+  catalog.sources = { nasdaq: day, sec: day, delistings: day }
+  const prices = Object.fromEntries(Object.keys(JSON.parse(readFileSync('public/prices.json', 'utf8')))
+    .map(symbol => [symbol, series]))
+  const store = new Map([
+    ['scan:v1', JSON.stringify({ catalog, feedsAt: day, pricesAt: target, attempts: 6,
+      checks: {}, missing: Object.keys(prices), pending: [] })],
+    ['snapshot:v1', JSON.stringify({ prices, retired: {} })],
+  ])
+  const seeds = Array.from({ length: 26 }, (_, n) => 'ZZZZ' + String.fromCharCode(65 + n))
+  const env = {
+    INDEX_DATA: {
+      get: async key => JSON.parse(store.get(key) ?? 'null'),
+      put: async (key, data) => store.set(key, data),
+    },
+    ASSETS: { fetch: async url => url.endsWith('.csv')
+      ? new Response(['Ticker', ...seeds].join('\n')) : Response.json(prices) },
+  }
+  let outage = false
+  let priceCalls = 0
+  t.mock.method(console, 'warn', () => {})
+  t.mock.method(console, 'log', () => {})
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url.includes('/market-info')) return Response.json({ data: {
+      clndr_dt: day, prevTrdDTRaw: target, isBusinessDay: true,
+    } })
+    if (url.includes('/screener/')) {
+      priceCalls++
+      const rows = Object.keys(prices).map(symbol => ({ symbol, lastsale: '9', netchange: '-1' }))
+      return Response.json({ data: { rows } })
+    }
+    if (outage) return new Response(null, { status: 503 })
+    return Response.json({ data: [{ t: target, c: 9 }] })
+  })
+  const tick = time => run(env, new Date(day + 'T' + time + 'Z'))
+  await tick('11:17')
+  const report = store.get('review:v1')!
+  assert.equal(JSON.parse(report).checked, 24)
+  assert.equal(JSON.parse(report).asOf, '2026-12-29')
+  assert.equal(priceCalls, 0)
+  outage = true
+  await assert.rejects(tick('11:47'), /Incomplete market data/)
+  assert.equal(store.get('review:v1'), report)
+  assert.equal(Object.keys(JSON.parse(store.get('scan:v1')!).checks).length, 26)
+  outage = false
+  await tick('12:17')
+  assert.equal(priceCalls, 1)
+  const fresh = JSON.parse(store.get('review:v1')!)
+  assert.equal(fresh.asOf, target)
+  assert.deepEqual(fresh.missing, [])
+  await tick('12:47')
+  assert.equal(priceCalls, 1)
 })
