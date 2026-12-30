@@ -163,6 +163,14 @@ option { background:var(--bg); color:var(--ink) }
 .list-head div { display:flex; justify-content:space-between }
 .list-head button { justify-self:start; text-transform:inherit }
 .list-head button:hover,.list-head [aria-pressed=true] { color:var(--ink) }
+.former > h2 { margin-bottom:1rem; font-size:.92rem }
+#companies:not(:empty) ~ .former { margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--rule) }
+.former .listing-history { margin:0; border:0; align-self:center }
+.former .listing-history h3 { margin-top:0 }
+.former .cards { column-gap:1.5rem }
+.former .rows .listing-history { margin-top:.6rem }
+.archive-label { font-size:.84rem; color:var(--muted); margin-top:.55rem }
+.method p + p { margin-top:.8rem }
 
 /* Price history */
 .chart { color:var(--ink) }

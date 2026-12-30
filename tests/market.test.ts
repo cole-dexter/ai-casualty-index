@@ -127,13 +127,15 @@ test('a break resets the recovery streak, and a later crash cannot erase a susta
 
 test('each reviewed company has evidence, a source, a logo and ordered closing prices', () => {
   const data: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
+  const archived: History = JSON.parse(readFileSync('src/archived-prices.json', 'utf8'))
   assert.equal(new Set(stocks.map((s) => s.ticker)).size, stocks.length)
-  assert.deepEqual(Object.keys(data).sort(), stocks.map(({ ticker }) => ticker).sort())
+  assert.deepEqual(Object.keys(data).sort(), stocks.filter((s) => !s.archive).map((s) => s.ticker).sort())
+  assert.deepEqual(Object.keys(archived).sort(), stocks.filter((s) => s.archive).map((s) => s.ticker).sort())
   const lastDates = Object.values(data).map((rows) => rows.at(-1)?.[0])
   assert.equal(new Set(lastDates).size, 1, 'Incomplete trading day')
   for (const stock of stocks) {
     const { ticker: t, url, note, source, evidence } = stock
-    const quotes = data[t]
+    const quotes = stock.archive ? archived[t] : data[t]
     assert.ok(quotes.length && existsSync('public/logos/' + t + '.svg'), t)
     assert.ok(note && source && new URL(url).protocol === 'https:', t)
     assert.ok(['specific', 'demand', 'indirect'].includes(evidence), t)
@@ -143,7 +145,29 @@ test('each reviewed company has evidence, a source, a logo and ordered closing p
     )
     const result = screen(quotes, stock)
     assert.ok(result, t)
+    if (stock.archive) {
+      assert.equal(quotes.at(-1)![0], stock.archive.lastClose)
+      assert.equal(result.reason, null, 'Only qualifying former listings appear in the archive')
+      for (const url of [stock.archive.transcript, stock.archive.filing, stock.archive.prices]) {
+        assert.equal(new URL(url).protocol, 'https:')
+      }
+    }
     assert.ok(result.reason === null || result.reason.trim().length > 0, t)
     for (const p of periods) assert.ok(Number.isFinite(performance(quotes, p).change), t)
   }
+})
+
+test('Getty Images covers every NYSE session from the listing through the final close', () => {
+  const { GETY }: History = JSON.parse(readFileSync('src/archived-prices.json', 'utf8'))
+  const { ADBE }: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
+  const sessions = ADBE.map(([d]) => d).filter((d) => d >= '2022-07-25' && d <= '2026-09-28')
+  assert.deepEqual(GETY.map(([d]) => d), sessions)
+  const event = screen(GETY, stocks.find((c) => c.ticker === 'GETY')!)!
+  assert.deepEqual(GETY[event.start], ['2025-11-03', 1.96])
+  assert.deepEqual(GETY[event.end], ['2025-11-04', 1.78])
+  assert.deepEqual(GETY.at(-1), ['2026-09-28', 0.0829])
+  assert.equal(event.sessions, 224)
+  assert.equal(event.downDays, 126)
+  assert.equal(event.recoveredOn, null)
+  assert.equal(event.threeYear?.toFixed(2), '-98.69')
 })

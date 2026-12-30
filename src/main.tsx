@@ -31,6 +31,7 @@ import {
   type Quote,
 } from './market'
 import universe from './companies.json'
+import archivedPrices from './archived-prices.json?raw'
 import Robot from './Robot'
 import { Chart } from './Chart'
 import '@fontsource-variable/jetbrains-mono'
@@ -41,6 +42,8 @@ type Stock = (typeof universe)[number] & {
   assessment: NonNullable<ReturnType<typeof screen>>
 }
 type Selection = Stock & ReturnType<typeof performance>
+const archived: History = JSON.parse(archivedPrices)
+const listedCount = universe.filter((company) => !company.archive).length
 const evidenceLabel = (stock: Stock) =>
   stock.evidence === 'demand' ? 'Company reported weaker demand' : 'Investor concern'
 const query = new URLSearchParams(location.search)
@@ -200,6 +203,23 @@ function Identity({ stock }: { stock: Stock }) {
   )
 }
 
+function ListingHistory({ archive }: { archive: NonNullable<Stock['archive']> }) {
+  return (
+    <section className="listing-history">
+      <h3>Last {archive.exchange} close · {displayDate(archive.lastClose)}</h3>
+      <p>{archive.summary}</p>
+      <div className="sources">
+        <a href={archive.transcript} target="_blank" rel="noreferrer">
+          Earnings call <ArrowUpRight size={15} />
+        </a>
+        <a href={archive.filing} target="_blank" rel="noreferrer">
+          SEC filing <ArrowUpRight size={15} />
+        </a>
+      </div>
+    </section>
+  )
+}
+
 function Price({ stock }: { stock: Selection }) {
   return (
     <div className="price">
@@ -257,7 +277,7 @@ function Modal({ close, children, label }: { close: () => void; children: ReactN
 function CompanyDetails({ company, initial }: { company: Stock; initial: Period }) {
   const [period, select] = useState(initial)
   const [eventView, setEventView] = useState(false)
-  const { quotes, ticker, note, source, date, url, selloff, assessment } = company
+  const { quotes, ticker, note, source, date, url, selloff, assessment, archive } = company
   const [from, to] = selloff
   const { start, end, sinceStart, threeYear, downDays } = assessment
   const move = 100 * (quotes[end][1] / quotes[start][1] - 1)
@@ -267,6 +287,12 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
   return (
     <div className={view.change < 0 ? 'down' : 'up'}>
       <Identity stock={stock} />
+      {archive && (
+        <p className="archive-label">
+          Former {archive.exchange} listing · through {displayDate(archive.lastClose)} · later traded as{' '}
+          {archive.laterTicker}
+        </p>
+      )}
       <div className="detail-bar">
         <Price stock={view} />
         <Ranges
@@ -304,9 +330,10 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
           </button>
         </div>
         <p>
-          Shares closed at {money(quotes[start][1])} on {displayDate(from)}. The three-year return is{' '}
-          {percent(threeYear!)} and was −20% or worse on {downDays} of the last {observationDays} trading
-          days.
+          Shares closed at {money(quotes[start][1])} on {displayDate(from)}. The three-year return
+          {archive ? ' at the final close was ' : ' is '}
+          {percent(threeYear!)}. It was −20% or worse on{' '}
+          {downDays} of the last {observationDays} trading days.
         </p>
       </section>
       <section>
@@ -322,7 +349,7 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
             {source} · {displayDate(date)} <ArrowUpRight size={15} />
           </a>
           <a
-            href={'https://finance.yahoo.com/quote/' + ticker + '/history/'}
+            href={archive?.prices ?? 'https://finance.yahoo.com/quote/' + ticker + '/history/'}
             target="_blank"
             rel="noreferrer"
           >
@@ -330,6 +357,7 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
           </a>
         </div>
       </section>
+      {archive && <ListingHistory archive={archive} />}
     </div>
   )
 }
@@ -340,7 +368,7 @@ function Methodology({ count }: { count: number }) {
       <h2>methodology</h2>
       <section>
         <h3>
-          {count} of {universe.length} companies qualify
+          {count} of {listedCount} companies qualify
         </h3>
         <p>
           We look for a selloff of at least 5% in a US-listed stock. A disclosure or published report
@@ -371,6 +399,11 @@ function Methodology({ count }: { count: number }) {
           of the chart range.
         </p>
         <h3>Data and coverage</h3>
+        <p>
+          Former listings appear separately if they qualified at their final exchange close. Their
+          charts end on that date. Later over-the-counter trades are excluded. Counts and CSV exports
+          cover current listings only.
+        </p>
         <p>
           Daily US dollar closing prices come from{' '}
           <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer">
@@ -484,13 +517,14 @@ function App({ data }: { data: History }) {
   const reviewed = useMemo(
     () =>
       universe.flatMap((company) => {
-        const quotes = data[company.ticker]
+        const quotes = (company.archive ? archived : data)[company.ticker]
         const assessment = quotes && screen(quotes, company)
         return assessment ? [{ ...company, quotes, assessment }] : []
       }),
     [data],
   )
   const stocks = useMemo(() => reviewed.filter((c) => !c.assessment.reason), [reviewed])
+  const currentCount = stocks.filter((c) => !c.archive).length
   const sectors = Array.from(new Set(stocks.map((c) => c.sector))).sort()
   const [period, setPeriod] = useState<Period>(initialRange)
   const [list, setList] = useState(query.get('view') === 'list')
@@ -504,20 +538,20 @@ function App({ data }: { data: History }) {
   const [selected, setSelected] = useState(location.hash.slice(1))
   const search = useRef<HTMLInputElement>(null)
   const main = useRef<HTMLElement>(null)
-  const company = reviewed.find((c) => c.ticker === selected)
+  const company = reviewed.find((c) => c.ticker === selected || c.archive?.laterTicker === selected)
   const searchTerm = term.trim().toLowerCase()
   const excluded = reviewed.find(
     (c) =>
       c.assessment.reason &&
       (c.name.toLowerCase() === searchTerm || c.ticker.toLowerCase() === searchTerm),
   )
-  const visible = useMemo(() => {
+  const { visible, former } = useMemo(() => {
     const results = stocks
       .filter(
         (c) =>
           (!sector || c.sector === sector) &&
           (!evidence || c.evidence === evidence) &&
-          (c.name + ' ' + c.ticker).toLowerCase().includes(searchTerm),
+          [c.name, c.ticker, c.archive?.laterTicker].join(' ').toLowerCase().includes(searchTerm),
       )
       .map((c) => ({ ...c, ...performance(c.quotes, period) }))
     if (sort)
@@ -526,9 +560,13 @@ function App({ data }: { data: History }) {
           (sort.reverse ? -1 : 1) *
           (sort.field === 'name' ? a.name.localeCompare(b.name) : a[sort.field] - b[sort.field]),
       )
-    return results
+    return {
+      visible: results.filter((c) => !c.archive),
+      former: results.filter((c) => c.archive),
+    }
   }, [searchTerm, sector, evidence, period, stocks, sort])
-  const dates = reviewed.map((c) => c.quotes.at(-1)![0]).sort()
+  const onlyFormer = !visible.length && former.length > 0 && filtered
+  const dates = reviewed.filter((c) => !c.archive).map((c) => c.quotes.at(-1)![0]).sort()
   const asOf = dates[0]
 
   useEffect(() => {
@@ -599,7 +637,7 @@ function App({ data }: { data: History }) {
             disabled={!visible.length}
             onClick={() => exportCSV(visible, period)}
             aria-label="Export CSV"
-            title="Export filtered results as CSV"
+            title="Export filtered current listings as CSV"
           >
             <Download size={18} />
           </button>
@@ -615,7 +653,7 @@ function App({ data }: { data: History }) {
             ref={search}
             placeholder="search by name or ticker"
             aria-label="Search company or ticker"
-            aria-controls="companies"
+            aria-controls={former.length ? 'companies former' : 'companies'}
             autoComplete="off"
             spellCheck={false}
             value={term}
@@ -646,10 +684,16 @@ function App({ data }: { data: History }) {
             <p>Tracking lasting share price declines tied to AI risks.</p>
             <div className="meta">
               <span aria-live="polite">
-                {filtered ? visible.length + ' of ' : ''}
-                {stocks.length} <span className={filtered ? 'total' : undefined}>companies</span>
+                {onlyFormer ? (
+                  former.length + (former.length === 1 ? ' former listing' : ' former listings')
+                ) : (
+                  <>
+                    {filtered ? visible.length + ' of ' : ''}
+                    {currentCount} <span className={filtered ? 'total' : undefined}>companies</span>
+                  </>
+                )}
               </span>
-              {asOf && (
+              {asOf && !onlyFormer && (
                 <span>
                   {asOf === dates.at(-1) ? (
                     <span className="updated">updated </span>
@@ -708,12 +752,12 @@ function App({ data }: { data: History }) {
             <Card key={s.ticker} stock={s} list={list} open={() => open(s.ticker)} />
           ))}
         </div>
-        {!visible.length && (
+        {!visible.length && !onlyFormer && (
           <div className="empty" role="status">
             {excluded ? (
               <OutsideIndex stock={excluded} />
             ) : (
-              <p>{stocks.length ? 'No matching companies.' : 'No companies currently qualify.'}</p>
+              <p>{currentCount ? 'No matching companies.' : 'No companies currently qualify.'}</p>
             )}
             {excluded && <button onClick={() => open('methodology')}>See methodology</button>}
             {filtered && (
@@ -729,6 +773,17 @@ function App({ data }: { data: History }) {
             )}
           </div>
         )}
+        {former.length > 0 && (
+          <aside id="former" className="former" aria-label="Former listings">
+            <h2>former listings</h2>
+            {former.map((s) => (
+              <div className={list ? 'rows' : 'cards'} key={s.ticker}>
+                <Card stock={s} list={list} open={() => open(s.ticker)} />
+                <ListingHistory archive={s.archive!} />
+              </div>
+            ))}
+          </aside>
+        )}
       </main>
       <footer>
         <span>
@@ -742,7 +797,7 @@ function App({ data }: { data: History }) {
       </footer>
       {selected === 'methodology' && (
         <Modal close={close} label="Methodology">
-          <Methodology count={stocks.length} />
+          <Methodology count={currentCount} />
         </Modal>
       )}
       {company && (

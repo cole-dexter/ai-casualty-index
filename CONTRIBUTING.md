@@ -14,6 +14,8 @@ For a site bug, [open an issue](https://github.com/cole-dexter/ai-casualty-index
 4. Supply a monochrome, transparent SVG at `public/logos/TICKER.svg`. Use only static shapes and paths, without scripts or remote resources. Add attribution to [LOGOS.md](LOGOS.md).
 5. Verify the chart, source and light and dark themes. Include the supporting report in your pull request.
 
+For a delisted stock, check the same criteria at its last exchange close. If it qualifies, follow the GETY record in `src/companies.json`. Provide the final trading date and exchange, subsequent ticker, and sources for the business impact and delisting. Store only the listed sessions in `src/archived-prices.json` under the original ticker and keep it out of the daily snapshot.
+
 ## Check a change
 
 Follow the [local setup](README.md#run-locally). Run `npm test`, `npm run test:prices` and `npm run build:portfolio`. To exercise the same paths as production, serve the finished build.

@@ -238,6 +238,29 @@
     "date": "2026-05-03"
   },
   {
+    "ticker": "GETY",
+    "name": "Getty Images",
+    "sector": "Creative tools",
+    "selloff": [
+      "2025-11-03",
+      "2025-11-04"
+    ],
+    "note": "A UK court rejected Getty’s secondary copyright claim against Stability AI over its image generator. Getty won a narrow trademark ruling but warned that protecting its image library remained difficult. Shares fell 9.18% that day.",
+    "source": "Reuters via Rappler",
+    "url": "https://www.rappler.com/technology/getty-images-largely-loses-landmark-uk-lawsuit-stability-ai-image-generator/",
+    "evidence": "specific",
+    "date": "2025-11-05",
+    "archive": {
+      "exchange": "NYSE",
+      "lastClose": "2026-09-28",
+      "laterTicker": "GETYQ",
+      "summary": "Getty said AI search cut referrals to iStock and image generators competed with low-cost photo licenses. Getty also faced heavy debt and a failed Shutterstock merger. The NYSE suspended trading on Sep 29, 2026. Getty filed for Chapter 11 on Oct 21.",
+      "transcript": "https://www.fool.com/earnings/call-transcripts/2026/05/11/getty-images-gety-q1-2026-earnings-transcript/",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1898496/000162828026074191/gety-20260930.htm",
+      "prices": "https://stockanalysis.com/quote/otc/GETYQ/history/"
+    }
+  },
+  {
     "ticker": "SSTK",
     "name": "Shutterstock",
     "sector": "Creative tools",

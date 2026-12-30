@@ -31,6 +31,7 @@ The following marks use paths from TradingView’s symbol library. Where a symbo
 | EXLS | [exlservice](https://s3-symbol-logo.tradingview.com/exlservice--big.svg) |
 | FRSH | [freshworks](https://s3-symbol-logo.tradingview.com/freshworks--big.svg) |
 | FVRR | [fiverr](https://s3-symbol-logo.tradingview.com/fiverr--big.svg) |
+| GETY | [getty-images](https://s3-symbol-logo.tradingview.com/getty-images--big.svg) |
 | GLOB | [globant](https://s3-symbol-logo.tradingview.com/globant--big.svg) |
 | GTM | [zoominfo](https://s3-symbol-logo.tradingview.com/zoominfo--big.svg) |
 | IT | [gartner](https://s3-symbol-logo.tradingview.com/gartner--big.svg) |

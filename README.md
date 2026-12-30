@@ -13,6 +13,8 @@ Open [Chegg](https://co-dex.io/ai-casualty-index/#CHGG) and select **Show on cha
 
 Search with `/`, filter by sector, sort the list by return or export the filtered CSV. Search for an excluded company by its exact name or ticker to see why it missed the cutoff. Use the arrow keys on a company’s chart to inspect each close.
 
+**Former listings** appear below current companies. [Getty Images (GETY)](https://co-dex.io/ai-casualty-index/#GETY) fell 9.18% on the day of a [UK court ruling involving Stability AI](https://www.rappler.com/technology/getty-images-largely-loses-landmark-uk-lawsuit-stability-ai-image-generator/). [Getty later described pressure on iStock](https://www.fool.com/earnings/call-transcripts/2026/05/11/getty-images-gety-q1-2026-earnings-transcript/) from AI search and image generation. Its [SEC filing](https://www.sec.gov/Archives/edgar/data/1898496/000162828026074191/gety-20260930.htm) also documents debt, the NYSE suspension and Chapter 11.
+
 ## How companies qualify
 
 We review US-listed shares and depositary receipts. The [screening rules](src/market.ts) run on every price update. Changing the chart range leaves membership unchanged.
@@ -24,6 +26,8 @@ We review US-listed shares and depositary receipts. The [screening rules](src/ma
 
 For a one-day move, the starting price is the preceding session’s close. Longer windows follow the period discussed in the source. The thresholds are editorial choices. A company leaves as soon as it fails a test. The price history stays available for future reviews.
 
+For a former listing, we run the same tests at the final exchange close and preserve qualifying charts through that date. Getty’s [price history](https://stockanalysis.com/quote/otc/GETYQ/history/) runs from July 25, 2022 through September 28, 2026. The chart excludes the earlier acquisition vehicle and later over-the-counter trades. Search for either GETY or GETYQ. The live count, update date and CSV only cover current listings.
+
 **The numbers show the full price change.** They cannot isolate AI’s contribution from earnings, interest rates or other news. Coverage is curated and incomplete. This project is for research and general information.
 
 ## Data and updates
@@ -34,4 +38,5 @@ Prices are daily US dollar closes adjusted for splits, excluding dividends. Retu
 
 - [Company records](src/companies.json) include every candidate reviewed, its evidence category, source URL, publication date and two comparison dates for the selloff.
 - [Price history](public/prices.json) maps each ticker to a series of `[YYYY-MM-DD, close]` pairs.
+- [Former listings](src/archived-prices.json) use the same format and are separate from the daily refresh.
 - [Company marks](LOGOS.md) and [third-party notices](public/NOTICE.txt) identify the sources of logos, fonts and libraries. Market data, articles and trademarks remain subject to their respective owners’ terms.
