@@ -290,6 +290,9 @@ function Methodology() {
           Daily US dollar closing prices come from{' '}
           <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer">
             Yahoo Finance <ArrowUpRight size={15} />
+          </a>,{' '}
+          <a href="https://stockanalysis.com/" target="_blank" rel="noreferrer">
+            Stock Analysis <ArrowUpRight size={15} />
           </a>{' '}
           and{' '}
           <a href="https://www.nasdaq.com/market-activity/stocks/screener" target="_blank" rel="noreferrer">

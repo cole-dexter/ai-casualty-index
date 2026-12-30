@@ -3,6 +3,8 @@
 import json
 from datetime import datetime
 from decimal import Decimal
+from math import isfinite
+from time import sleep
 from urllib.request import Request, urlopen
 
 from refresh_prices import DEST, NY, USER_AGENT, main as refresh_history
@@ -11,7 +13,7 @@ from refresh_prices import DEST, NY, USER_AGENT, main as refresh_history
 def nasdaq(endpoint):
     request = Request("https://api.nasdaq.com/api/" + endpoint,
                       headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=12) as response:
         return json.load(response)["data"]
 
 
@@ -48,25 +50,58 @@ def update(prices, rows, day):
     return changed
 
 
+def recent_history(prices, now):
+    """Backfill delayed sessions with dated, dividend-unadjusted closes."""
+    sessions = None
+    for symbol, series in prices.items():
+        request = Request(f"https://stockanalysis.com/api/symbol/s/{symbol}/history?range=1M",
+                          headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        with urlopen(request, timeout=20) as response:
+            rows = json.load(response)["data"]
+        latest = series[-1][0]
+        history = {}
+        for row in rows:
+            trading_day = datetime.strptime(row["t"], "%Y-%m-%d").date()
+            price = float(row["c"])
+            if not isfinite(price) or price <= 0:
+                raise ValueError(f"Invalid quote for {symbol}")
+            if trading_day < now.date() or (trading_day == now.date() and now.hour >= 17):
+                history[row["t"]] = price
+        # Refuse to join two differently split-adjusted price series.
+        if latest not in history or abs(history[latest] - series[-1][1]) > 0.0051:
+            raise ValueError(f"Cannot match {symbol} history on {latest}")
+        dates = sorted(d for d in history if d > latest)
+        if sessions is not None and dates != sessions:
+            raise ValueError(f"Inconsistent trading calendar for {symbol}")
+        sessions = dates
+        series.extend([d, history[d]] for d in dates)
+        sleep(0.4)
+    print(f"Verified Stock Analysis history for {len(prices)} companies. New sessions: {sessions}")
+    return bool(sessions)
+
+
 def main():
     now = datetime.now(NY)
-    market = nasdaq("market-info")
-    day = closing_day(market, now)
     prices = json.loads(DEST.read_text())
-    rows = nasdaq("screener/stocks?tableonly=true&limit=10000&download=true")["rows"]
-    print(f"Checking {len(prices)} Nasdaq closes for {day}")
-    if now.hour >= 17 and market["isBusinessDay"]:
-        previous_day = market["prevTrdDTRaw"][:10]
-        if any(series[-1][0] not in (day, previous_day) for series in prices.values()):
-            print("Missing trading sessions. Refreshing complete histories.")
+    try:
+        market = nasdaq("market-info")
+        day = closing_day(market, now)
+        if now.hour >= 17 and market["isBusinessDay"]:
+            previous_day = market["prevTrdDTRaw"][:10]
+            if any(series[-1][0] not in (day, previous_day) for series in prices.values()):
+                raise ValueError("Missing trading sessions")
+        rows = nasdaq("screener/stocks?tableonly=true&limit=10000&download=true")["rows"]
+        print(f"Checking {len(prices)} Nasdaq closes for {day}")
+        changed = update(prices, rows, day)
+    except (OSError, KeyError, ValueError, ArithmeticError, TypeError) as error:
+        print(f"Nasdaq: {error}. Checking recent history.")
+        prices = json.loads(DEST.read_text())
+        try:
+            changed = recent_history(prices, now)
+        except (OSError, KeyError, ValueError, TypeError) as history_error:
+            print(f"Stock Analysis: {history_error}. Refreshing complete histories.")
             refresh_history([])
             return
-    try:
-        changed = update(prices, rows, day)
-    except (KeyError, ValueError, ArithmeticError) as error:
-        print(f"{error}. Refreshing complete histories.")
-        refresh_history([])
-        return
     if changed:
         tmp = DEST.with_suffix(".tmp")
         tmp.write_text(json.dumps(prices, separators=(",", ":"), allow_nan=False) + "\n")
