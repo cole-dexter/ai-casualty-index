@@ -8,6 +8,7 @@ import {
   ArrowUpDown,
   ChevronDown,
   Download,
+  House,
   LayoutGrid,
   List,
   Moon,
@@ -44,6 +45,7 @@ const evidenceLabel = (stock: Stock) =>
   stock.evidence === 'demand' ? 'Company reported weaker demand' : 'Investor concern'
 const query = new URLSearchParams(location.search)
 const sortFields = { name: 'Company', price: 'Price', change: 'Change' }
+const evidenceFilters = { '': 'All evidence', demand: 'Reported impact', specific: 'Investor concern' }
 type Column = keyof typeof sortFields
 type Sort = { field: Column; reverse: boolean }
 function SortHeader({
@@ -102,8 +104,35 @@ function Theme() {
         setDark(!dark)
       }}
     >
-      {dark ? <Sun size={19} /> : <Moon size={19} />}
+      {dark ? <Sun size={18} /> : <Moon size={18} />}
     </button>
+  )
+}
+
+function RepositoryLink() {
+  return (
+    <a
+      className="github-link"
+      href="https://github.com/cole-dexter/ai-casualty-index"
+      target="_blank"
+      rel="noreferrer"
+      aria-label="GitHub repository"
+      title="GitHub repository"
+    >
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path
+          className="github-mark"
+          d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+        />
+        <g className="git-branch" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <circle cx="4" cy="3" r="2" />
+          <circle cx="4" cy="13" r="2" />
+          <path d="M4 5v6" />
+          <path className="git-fork" pathLength="1" d="M4 11C4 7 12 10 12 5" />
+          <circle className="git-tip" cx="12" cy="3" r="2" />
+        </g>
+      </svg>
+    </a>
   )
 }
 
@@ -119,6 +148,31 @@ function Ranges({ period, select }: { period: Period | null; select: (value: Per
   )
 }
 
+function Filter({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: Record<string, string>
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="filter" data-label={options[value]}>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+        {Object.entries(options).map(([key, text]) => (
+          <option key={key} value={key}>
+            {text}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={15} />
+    </div>
+  )
+}
+
 function Identity({ stock }: { stock: Stock }) {
   return (
     <div className="identity">
@@ -129,7 +183,7 @@ function Identity({ stock }: { stock: Stock }) {
         width="34"
         height="34"
       />
-      <div>
+      <div className="company-name">
         <h2>{stock.name}</h2>
         <div className="ticker">{stock.ticker}</div>
       </div>
@@ -140,7 +194,9 @@ function Identity({ stock }: { stock: Stock }) {
 function Price({ stock }: { stock: Selection }) {
   return (
     <div className="price">
-      <strong>{money(stock.price)}</strong>
+      <strong>
+        {money(stock.price)} <span className="unit">USD</span>
+      </strong>
       <span className="change">
         {stock.change < 0 ? <ArrowDownRight /> : stock.change > 0 ? <ArrowUpRight /> : null}
         {percent(stock.change)}
@@ -432,12 +488,13 @@ function App({ data }: { data: History }) {
   const [sort, setSort] = useState<Sort | null>(null)
   const [sector, setSector] = useState(sectors.find((s) => s === query.get('sector')) || '')
   const [evidence, setEvidence] = useState(
-    ['demand', 'specific'].find((value) => value === query.get('evidence')) || '',
+    Object.keys(evidenceFilters).find((value) => value === query.get('evidence')) || '',
   )
   const [term, setTerm] = useState(query.get('q') || '')
   const filtered = Boolean(term || sector || evidence)
   const [selected, setSelected] = useState(location.hash.slice(1))
   const search = useRef<HTMLInputElement>(null)
+  const main = useRef<HTMLElement>(null)
   const company = reviewed.find((c) => c.ticker === selected)
   const searchTerm = term.trim().toLowerCase()
   const excluded = reviewed.find(
@@ -487,7 +544,8 @@ function App({ data }: { data: History }) {
         e.key === '/' &&
         !e.ctrlKey &&
         !e.metaKey &&
-        document.activeElement !== search.current &&
+        !e.altKey &&
+        !document.activeElement?.matches('input, select, textarea') &&
         !document.querySelector('dialog')
       ) {
         e.preventDefault()
@@ -505,6 +563,11 @@ function App({ data }: { data: History }) {
     history.pushState({ overlay: true }, '', '#' + id)
     setSelected(id)
   }
+  function searchFor(value: string) {
+    setTerm(value)
+    // Keep the first result in view when typing in the sticky search bar.
+    if (main.current && main.current.getBoundingClientRect().top < 0) main.current.scrollIntoView()
+  }
   function close() {
     if (history.state?.overlay) history.back()
     else {
@@ -515,100 +578,99 @@ function App({ data }: { data: History }) {
   return (
     <div className="page">
       <header>
-        <a className="brand" href="https://co-dex.io" target="_blank" rel="noreferrer">
-          <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="22" height="22" alt="" />
-          co-dex.io <ArrowUpRight size={15} />
-        </a>
-        <nav>
-          <button onClick={() => open('methodology')}>methodology</button>
-          <b>·</b>
+        <h1>ai casualty index</h1>
+        <nav aria-label="Links and tools">
+          <a href="https://co-dex.io/" title="co-dex.io" aria-label="Portfolio at co-dex.io">
+            <House size={18} />
+          </a>
+          <span aria-hidden="true">•</span>
+          <RepositoryLink />
+          <span aria-hidden="true">•</span>
           <button
-            className="export"
             disabled={!visible.length}
             onClick={() => exportCSV(visible, period)}
             aria-label="Export CSV"
             title="Export filtered results as CSV"
           >
-            <Download size={15} />
-            <span>export csv</span>
+            <Download size={18} />
           </button>
-          <b>·</b>
+          <span aria-hidden="true">•</span>
           <Theme />
         </nav>
       </header>
-      <main>
-        <div className="hero">
+      <main ref={main}>
+        <div className="search" role="search">
+          <Search size={15} />
+          <input
+            type="search"
+            ref={search}
+            placeholder="search by name or ticker"
+            aria-label="Search company or ticker"
+            aria-controls="companies"
+            autoComplete="off"
+            spellCheck={false}
+            value={term}
+            onChange={(e) => searchFor(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape') return
+              e.preventDefault()
+              if (term) searchFor('')
+              else e.currentTarget.blur()
+            }}
+          />
+          {term ? (
+            <button
+              onClick={() => {
+                searchFor('')
+                search.current?.focus()
+              }}
+              aria-label="Clear search"
+            >
+              <X size={16} />
+            </button>
+          ) : (
+            <kbd aria-hidden="true">/</kbd>
+          )}
+        </div>
+        <div className="intro">
           <div>
-            <h1>ai casualty index</h1>
             <p>Tracking lasting share price declines tied to AI risks.</p>
             <div className="meta">
               <span aria-live="polite">
                 {filtered ? visible.length + ' of ' : ''}
-                {stocks.length} companies
+                {stocks.length} <span className={filtered ? 'total' : undefined}>companies</span>
               </span>
               {asOf && (
-                <>
-                  <b>·</b>
-                  {asOf === dates.at(-1) ? 'updated' : 'all current through'} {displayDate(asOf)}
-                </>
+                <span>
+                  {asOf === dates.at(-1) ? (
+                    <span className="updated">updated </span>
+                  ) : (
+                    'all current through '
+                  )}
+                  <time dateTime={asOf}>{displayDate(asOf)}</time>
+                </span>
               )}
+              <button onClick={() => open('methodology')}>methodology</button>
             </div>
           </div>
           <Robot />
         </div>
         <div className="toolbar">
-          <div className="search">
-            <Search size={17} />
-            <input
-              type="search"
-              ref={search}
-              placeholder="Search company or ticker"
-              aria-label="Search company or ticker"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-            />
-            {term ? (
-              <button
-                onClick={() => {
-                  setTerm('')
-                  search.current?.focus()
-                }}
-                aria-label="Clear search"
-              >
-                <X size={16} />
-              </button>
-            ) : (
-              <kbd>/</kbd>
-            )}
-          </div>
-          <div className="filters">
-            <div className={'sector' + (sector ? ' active' : '')}>
-              <select
-                value={sector}
-                onChange={(e) => setSector(e.target.value)}
-                aria-label="Filter by sector"
-              >
-                <option value="">All sectors</option>
-                {sectors.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-              <ChevronDown size={15} />
-            </div>
-            <div className="sector evidence">
-              <select
-                value={evidence}
-                onChange={(e) => setEvidence(e.target.value)}
-                aria-label="Filter by AI evidence"
-              >
-                <option value="">All evidence</option>
-                <option value="demand">Reported impact</option>
-                <option value="specific">Investor concern</option>
-              </select>
-              <ChevronDown size={15} />
-            </div>
-          </div>
           <Ranges period={period} select={setPeriod} />
+          <div className="filters">
+            <Filter
+              label="Filter by sector"
+              value={sector}
+              options={{ '': 'All sectors', ...Object.fromEntries(sectors.map((s) => [s, s])) }}
+              onChange={setSector}
+            />
+            <Filter
+              label="Filter by AI evidence"
+              value={evidence}
+              options={evidenceFilters}
+              onChange={setEvidence}
+            />
+          </div>
           <div className="layout" role="group" aria-label="View">
             <button
               aria-label="Grid view"
@@ -631,7 +693,7 @@ function App({ data }: { data: History }) {
             </button>
           </div>
         </div>
-        <div className={list ? 'rows' : 'cards'} aria-label="Companies">
+        <div id="companies" className={list ? 'rows' : 'cards'} aria-label="Companies">
           {list && visible.length > 0 && <SortHeader sort={sort} setSort={setSort} period={period} />}
           {visible.map((s) => (
             <Card key={s.ticker} stock={s} list={list} open={() => open(s.ticker)} />
@@ -661,7 +723,9 @@ function App({ data }: { data: History }) {
       </main>
       <footer>
         <span>
-          Daily closes in USD · <button onClick={() => open('methodology')}>Data sources</button>
+          daily closes in USD
+          <span aria-hidden="true"> · </span>
+          <button onClick={() => open('methodology')}>data sources</button>
         </span>
         <button onClick={() => window.scrollTo(0, 0)}>
           back to top <ArrowUp size={14} />

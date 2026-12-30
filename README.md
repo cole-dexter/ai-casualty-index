@@ -7,7 +7,7 @@
 
 Which stocks stayed down after an AI-related selloff? The index pairs three-year share price charts with reports about how AI could change demand for a company’s products or services.
 
-[![Three-year share price charts for Adobe, HubSpot, Chegg, Upwork, Fiverr and Wix](docs/preview.png)](https://co-dex.io/ai-casualty-index/)
+[![Three-year share price charts for Adobe, HubSpot, Chegg and Upwork](docs/preview.png)](https://co-dex.io/ai-casualty-index/)
 
 Open [Chegg](https://co-dex.io/ai-casualty-index/#CHGG) and select **Show on chart** to follow the stock from the start of its selloff through the latest close. Use [Reported impact](https://co-dex.io/ai-casualty-index/?evidence=demand) to see companies that linked weaker demand or delayed purchases to AI. [Investor concern](https://co-dex.io/ai-casualty-index/?evidence=specific) covers specific risks identified by investors or analysts.
 

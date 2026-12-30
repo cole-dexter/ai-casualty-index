@@ -81,7 +81,7 @@ export default function Robot() {
         <use href="#spark" x="121" y="18" />
         <path d="M18 19h2v2h-2zM37 7h1v1h-1zM111 20h1v1h-1zM79 4h2v2h-2zM86 20h1v1h-1z" />
       </g>
-      <path fill="var(--accent)" d={pixels + 'M118 38h7v-7h3v10h-10z'} />
+      <path d={pixels + 'M118 38h7v-7h3v10h-10z'} />
       <path d="M42 44v-2h8v-2h29v2h6v2z" fill="url(#dots)" />
       {/* Boots, terminal and claws */}
       <path d="M49 33h12v6h-4v4H46v-4h3zM65 34h10v5h4v4H68v-4h-3z" />

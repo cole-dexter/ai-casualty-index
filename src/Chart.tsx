@@ -112,7 +112,7 @@ export function Chart({ points, mode = 'card', name, highlight }: ChartProps) {
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="currentColor" stopOpacity=".125" />
+              <stop stopColor="currentColor" stopOpacity=".075" />
               <stop offset="1" stopColor="currentColor" stopOpacity=".005" />
             </linearGradient>
           </defs>
@@ -121,7 +121,7 @@ export function Chart({ points, mode = 'card', name, highlight }: ChartProps) {
             points={path}
             fill="none"
             stroke="currentColor"
-            strokeWidth={mini ? 1.2 : 1.65}
+            strokeWidth={full ? 1.65 : 1.25}
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
             strokeLinecap="round"

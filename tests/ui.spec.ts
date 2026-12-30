@@ -13,6 +13,28 @@ test.use({
 const prices: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
 const active = companies.filter((c) => screen(prices[c.ticker], c)?.reason === null)
 
+test('portfolio navigation and sticky search', async ({ page }) => {
+  await page.goto('./')
+  const nav = page.getByRole('navigation')
+  await expect(nav.getByRole('link', { name: /portfolio/i })).toHaveAttribute('href', 'https://co-dex.io/')
+  await expect(nav.getByRole('link', { name: /github/i })).toHaveAttribute(
+    'href',
+    'https://github.com/cole-dexter/ai-casualty-index',
+  )
+  const search = page.getByRole('searchbox')
+  await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
+  await expect(search).toBeInViewport()
+  await page.keyboard.press('/')
+  await expect(search).toBeFocused()
+  await search.fill(active[0].name[0])
+  await expect(page.locator('.stock').first()).toBeInViewport()
+  await search.press('Escape')
+  await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
+  await search.press('Escape')
+  await expect(search).not.toBeFocused()
+})
+
 test('company exploration, keyboard access, search and export', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -117,11 +139,20 @@ test('compact screens, direct links and changing ranges', async ({ page }) => {
   await page.goto('./#' + active[0].ticker)
   await expect(page.getByRole('dialog')).toContainText(active[0].name)
   await page.getByRole('button', { name: 'Close' }).click()
-  for (const width of [320, 390, 600, 651, 768, 900, 961, 1100, 1440]) {
+  for (const width of [320, 390, 600, 651, 681, 768, 900, 961, 1100, 1440]) {
     await page.setViewportSize({ width, height: 845 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toEqual(width)
     await page.getByRole('button', { name: '5Y' }).click()
     await page.getByRole('button', { name: '1M' }).click()
+  }
+  const longestSector = active.map((c) => c.sector).sort((a, b) => b.length - a.length)[0]
+  await page.getByLabel('Filter by sector').selectOption(longestSector)
+  await page.getByLabel('Filter by AI evidence').selectOption('specific')
+  for (const width of [320, 390, 681, 768]) {
+    await page.setViewportSize({ width, height: 845 })
+    await expect
+      .poll(() => page.locator('.toolbar').evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBe(0)
   }
 })
 
