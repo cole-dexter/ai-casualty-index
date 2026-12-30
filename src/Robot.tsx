@@ -100,10 +100,10 @@ export default function Robot() {
         <path fill="#fff" d="M56 16h1v2h-1zM69 16h1v2h-1z" />
       </g>
       <path d="M44 10h3V7h2V5h2V3h3V2h4V0h8v2h4v1h3v2h2v2h2v3h3v1h1v2H43v-2h1z" />
-      <path fill="#417fff" d="M49 11V8h2V6h2V5h2V4h2v4h2V2h6v6h2V4h2v1h2v1h2v2h2v3z" />
-      <path fill="#3657dd" d="M63 2h2v6h2V4h2v1h2v1h2v2h2v3H63z" />
-      <path fill="var(--bg)" d="M52 8h2V6h2v2h-2v1h-2z" />
-      <path d="M55 9h14v1H55z" />
+      <path fill="#fff" d="M49 11V8h2V6h2V5h2V4h2v4h2V2h6v6h2V4h2v1h2v1h2v2h2v3z" />
+      <path fill="#ccc" d="M63 2h2v6h2V4h2v1h2v1h2v2h2v3H63z" />
+      <path fill="#e2e2e2" d="M52 8h2V6h2v2h-2v1h-2z" />
+      <path fill="#000" d="M57 3h2v5h-2zM65 3h2v5h-2zM55 9h14v1H55z" />
       <path d="M36 39h3v2h-3zM41 37h2v2h-2zM34 34h2v2h-2zM93 39h3v2h-3zM97 36h2v2h-2z" />
     </svg>
   )
