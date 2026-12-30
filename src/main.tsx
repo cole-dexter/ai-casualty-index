@@ -90,6 +90,12 @@ const initialRange = periods.find((p) => p === query.get('range')) || defaultRan
 function Theme() {
   const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark')
   const label = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode'
+  useEffect(() => {
+    // A saved theme can override the device setting used before the app loads.
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = dark ? '#000000' : '#ffffff'
+    }
+  }, [dark])
   return (
     <button
       className="theme"
@@ -97,7 +103,10 @@ function Theme() {
       title={label}
       onClick={() => {
         const theme = dark ? 'light' : 'dark'
-        document.documentElement.dataset.theme = theme
+        const root = document.documentElement
+        root.classList.add('switching-theme')
+        root.dataset.theme = theme
+        setTimeout(() => root.classList.remove('switching-theme'), 180)
         try {
           localStorage.setItem('codex-theme', theme)
         } catch {}
