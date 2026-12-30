@@ -88,11 +88,18 @@ export default function Robot() {
       <path d="M49 27h27v9H49zM55 23h15v4H55z" />
       <path fill="var(--bg)" d="M51 28h23v6H51z" />
       <path d="M53 30h2v2h-2zm4 0h2v2h-2zm9 0h6v2h-6z" />
-      <path d="M47 27v7h-6v-3h-3v-8h-3v-3h-2v-6h2v-2h3v5h5v-5h3v2h2v6h-2v3h-3v4zM77 26h6v3h4v5h3v3h2v5h-4v-4h-5v4h-4v-6h2v-3h-4z" />
-      <path d="M44 12h4V9h3V7h10V4h-2V0h6v4h-2v3h10v2h3v3h4v10h-4v3h-3v1H51v-1h-3v-3h-4z" />
-      <path fill="var(--bg)" d="M48 13h1v8h-1zm27 0h1v8h-1zm-24-2h22v11H51z" />
-      <path d="M53 13h18v7H53zM58 23h8v1h-8z" />
-      <path fill="var(--accent)" d="M55 14h3v1h2v1h1v3h-4v-1h-2zM69 14h-3v1h-2v1h-1v3h4v-1h2z" />
+      <path d="M48 27v7h-8v-3h-7v-8h-3v-3h-2v-6h2v-2h3v5h5v-5h3v2h2v6h-2v3h-3v4zM77 26h6v3h4v5h3v3h2v5h-4v-4h-5v4h-4v-6h2v-3h-4z" />
+      {/* Face and stepped hard hat */}
+      <path d="M47 12H77V23H75V25H73V26H51V25H49V23H47zM44 14h3v8h-3zM77 14h3v8h-3z" />
+      <path fill="var(--bg)" d="M49 13h26v9h-2v2H51v-2h-2zM46 15h1v6h-1zM77 15h1v6h-1z" />
+      <path d="M59 20h1v1h4v-1h1v2h-1v1h-4v-1h-1z" />
+      <path
+        fillRule="evenodd"
+        d="M54 15h3v1h1v3h-1v1h-3v-1h-1v-3h1zM56 16h1v1h-1zM67 15h3v1h1v3h-1v1h-3v-1h-1v-3h1zM69 16h1v1h-1z"
+      />
+      <path d="M45 11h3V8h2V5h3V3h5V1h8v2h5v2h3v3h2v3h3v2H45z" />
+      <path fill="var(--bg)" d="M57 3h1v5h-1zM66 3h1v5h-1zM51 10h22v1H51z" />
+      <path fill="var(--accent)" d="M60 3h4v5h-4z" />
       <path d="M36 39h3v2h-3zM41 37h2v2h-2zM34 34h2v2h-2zM93 39h3v2h-3zM97 36h2v2h-2z" />
     </svg>
   )
