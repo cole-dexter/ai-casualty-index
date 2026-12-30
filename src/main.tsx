@@ -291,7 +291,11 @@ function Methodology() {
           <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer">
             Yahoo Finance <ArrowUpRight size={15} />
           </a>{' '}
-          and reflect stock splits, excluding dividends. Each chart uses its own price scale. Coverage is
+          and{' '}
+          <a href="https://www.nasdaq.com/market-activity/stocks/screener" target="_blank" rel="noreferrer">
+            Nasdaq <ArrowUpRight size={15} />
+          </a>
+          . Prices reflect stock splits and exclude dividends. Each chart uses its own price scale. Coverage is
           reviewed by hand and may miss some companies.
         </p>
       </section>
@@ -539,9 +543,7 @@ function App({ data }: { data: History }) {
       <footer>
         <span>
           Daily closes in USD ·{' '}
-          <a href="https://finance.yahoo.com/" target="_blank" rel="noreferrer">
-            Yahoo Finance <ArrowUpRight size={13} />
-          </a>
+          <button onClick={() => open('methodology')}>Data sources</button>
         </span>
         <button onClick={() => window.scrollTo(0, 0)}>
           back to top <ArrowUp size={14} />
