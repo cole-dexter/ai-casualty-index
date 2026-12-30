@@ -10,6 +10,7 @@
     "note": "Investors worried that generative tools could make it harder for Adobe to raise Creative Cloud prices. Weaker digital media sales also weighed on the stock.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/06/05/is-ai-going-to-bring-the-adobe-era-to-an-end/",
+    "evidence": "specific",
     "date": "2026-06-05"
   },
   {
@@ -23,6 +24,7 @@
     "note": "HubSpot cut prices on two AI agents and forecast slower sales growth. Shares fell as investors questioned what customers would pay for those tools.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/05/08/why-hubspot-plunged-today/",
+    "evidence": "specific",
     "date": "2026-05-08"
   },
   {
@@ -36,6 +38,7 @@
     "note": "Chegg said growing student interest in ChatGPT was slowing new customer growth. Shares lost nearly half their value the next day.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2023/05/02/heres-why-chegg-stock-dropped-like-a-rock-today/",
+    "evidence": "demand",
     "date": "2023-05-02"
   },
   {
@@ -43,13 +46,14 @@
     "name": "Upwork",
     "sector": "Freelance",
     "selloff": [
-      "2023-05-01",
-      "2023-05-03"
+      "2026-05-07",
+      "2026-05-08"
     ],
-    "note": "Upwork fell for two straight sessions after Chegg’s warning about ChatGPT. Investors feared businesses could use it for writing and coding jobs they usually outsourced.",
-    "source": "The Motley Fool",
-    "url": "https://www.fool.com/investing/2023/05/03/why-fiverr-upwork-and-wix-were-all-falling-today/",
-    "date": "2023-05-03"
+    "note": "Upwork said AI adoption reduced demand for contracts worth $500 or less. Shares fell after the earnings call. Demand for larger projects also slowed, even as new AI work grew.",
+    "source": "Upwork earnings call via The Motley Fool",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/05/12/upwork-upwk-q1-2026-earnings-transcript/",
+    "evidence": "demand",
+    "date": "2026-05-12"
   },
   {
     "ticker": "FVRR",
@@ -62,6 +66,7 @@
     "note": "Fiverr dropped 14.6% as investors questioned whether businesses would keep hiring freelancers for copywriting and coding tasks that ChatGPT could handle.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2023/05/02/why-fiverr-stock-pulled-back-today/",
+    "evidence": "specific",
     "date": "2023-05-02"
   },
   {
@@ -75,6 +80,7 @@
     "note": "Chegg’s warning about ChatGPT sparked a selloff in education stocks. Investors worried that free conversational AI could slow demand for Duolingo’s language lessons.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2023/05/05/why-uipath-shutterstock-and-duolingo-are-plummetin/",
+    "evidence": "indirect",
     "date": "2023-05-05"
   },
   {
@@ -88,6 +94,7 @@
     "note": "Salesforce fell with other software stocks when Anthropic showed how Claude could operate desktop apps and complete tasks that businesses pay software vendors to automate.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/03/24/why-salesforce-plunged-again-today/",
+    "evidence": "indirect",
     "date": "2026-03-24"
   },
   {
@@ -101,6 +108,7 @@
     "note": "Investors worried that small businesses could build sites directly with AI coding tools. Wix also cut its sales forecast as business with third-party designers slowed.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/07/13/why-wix-stock-collapsed-56-in-the-first-half-of-20/",
+    "evidence": "specific",
     "date": "2026-07-13"
   },
   {
@@ -108,13 +116,14 @@
     "name": "Coursera",
     "sector": "Education",
     "selloff": [
-      "2023-04-28",
-      "2023-05-05"
+      "2026-04-23",
+      "2026-04-24"
     ],
-    "note": "Coursera fell nearly 12% in the week Chegg warned about ChatGPT. Investors worried that AI tutoring could also weaken demand for paid online courses.",
+    "note": "Coursera missed earnings expectations, adding to concerns that AI could weaken its ability to charge for courses. The company maintained its sales forecast.",
     "source": "The Motley Fool",
-    "url": "https://www.fool.com/investing/2023/05/05/why-ai-worries-led-to-coursera-stock-plummeting-th/",
-    "date": "2023-05-05"
+    "url": "https://www.fool.com/investing/2026/04/24/why-coursera-stock-plummeted-today/",
+    "evidence": "specific",
+    "date": "2026-04-24"
   },
   {
     "ticker": "TEAM",
@@ -127,6 +136,7 @@
     "note": "Atlassian fell 36% in February as investors worried that teams could use AI to build their own versions of Jira features such as task boards.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/03/04/why-atlassian-stock-fell-36-in-february/",
+    "evidence": "specific",
     "date": "2026-03-04"
   },
   {
@@ -140,6 +150,7 @@
     "note": "Investors worried that AI assistants could undercut demand for financial software. OpenAI’s new personal finance tools overlap with Intuit products, though the companies also work together.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/05/26/is-openai-coming-for-intuit-next/",
+    "evidence": "specific",
     "date": "2026-05-26"
   },
   {
@@ -147,13 +158,14 @@
     "name": "ServiceNow",
     "sector": "Software",
     "selloff": [
-      "2026-03-31",
-      "2026-04-30"
+      "2025-12-12",
+      "2025-12-15"
     ],
-    "note": "ServiceNow beat earnings estimates, but investors still worried that companies could use AI to build their own workflow tools.",
+    "note": "A KeyBanc analyst downgraded ServiceNow on concerns that AI would reduce the number of paid subscriptions customers need. Investors also weighed the potential cost of buying Armis.",
     "source": "The Motley Fool",
-    "url": "https://www.fool.com/investing/2026/05/03/why-servicenow-stock-fell-16-in-april/",
-    "date": "2026-05-03"
+    "url": "https://www.fool.com/investing/2025/12/15/why-servicenow-plunged-today/",
+    "evidence": "specific",
+    "date": "2025-12-15"
   },
   {
     "ticker": "GDDY",
@@ -166,6 +178,7 @@
     "note": "GoDaddy forecast weaker growth than investors expected. AI tools at competing website builders added to concerns about its prospects.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/25/heres-why-godaddy-stock-is-getting-pummeled-today/",
+    "evidence": "indirect",
     "date": "2026-02-25"
   },
   {
@@ -179,6 +192,7 @@
     "note": "Workday charges by the user. Investors worried that businesses automating HR and finance tasks with AI might buy fewer licenses.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2025/08/26/workday-are-ai-disruption-fears-real-buy-stock/",
+    "evidence": "specific",
     "date": "2025-08-26"
   },
   {
@@ -186,26 +200,28 @@
     "name": "monday.com",
     "sector": "Software",
     "selloff": [
-      "2026-01-30",
-      "2026-02-27"
+      "2026-02-06",
+      "2026-02-09"
     ],
-    "note": "Shares fell as new Claude tools raised doubts about demand for business software. Investors also reacted to monday.com’s quarterly outlook.",
+    "note": "Investors worried that tools like Claude Code could compete with monday.com’s workflow software. The company also issued a weaker forecast as it struggled to attract smaller customers.",
     "source": "The Motley Fool",
-    "url": "https://www.fool.com/investing/2026/03/03/why-mondaycom-stock-lost-37-in-february/",
-    "date": "2026-03-03"
+    "url": "https://www.fool.com/investing/2026/02/09/why-mondaycom-stock-was-tumbling-today/",
+    "evidence": "specific",
+    "date": "2026-02-09"
   },
   {
     "ticker": "PATH",
     "name": "UiPath",
     "sector": "Software",
     "selloff": [
-      "2023-04-28",
-      "2023-05-05"
+      "2025-12-31",
+      "2026-01-30"
     ],
-    "note": "UiPath sold off as investors questioned whether chatbots that can write code might compete with its tools for automating routine tasks.",
+    "note": "Investors worried that Anthropic’s Cowork could automate desktop tasks that businesses pay UiPath to handle. UiPath was also adding AI to its own software.",
     "source": "The Motley Fool",
-    "url": "https://www.fool.com/investing/2023/05/05/why-uipath-shutterstock-and-duolingo-are-plummetin/",
-    "date": "2023-05-05"
+    "url": "https://www.fool.com/investing/2026/02/04/heres-why-uipath-stock-crashed-23-in-january/",
+    "evidence": "specific",
+    "date": "2026-02-04"
   },
   {
     "ticker": "FIG",
@@ -218,6 +234,7 @@
     "note": "Figma shares fell when Anthropic introduced Claude Design, a competing tool for creating designs and prototypes with AI.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/05/03/why-figma-fell-16-in-april/",
+    "evidence": "specific",
     "date": "2026-05-03"
   },
   {
@@ -231,6 +248,7 @@
     "note": "Investors sold Shutterstock shares over fears that customers could generate their own pictures, even as the stock photo company partnered with OpenAI.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2023/05/05/why-uipath-shutterstock-and-duolingo-are-plummetin/",
+    "evidence": "specific",
     "date": "2023-05-05"
   },
   {
@@ -244,6 +262,7 @@
     "note": "Anthropic’s plug-in for in-house legal teams raised concerns about demand for Thomson Reuters’ Westlaw and Practical Law subscriptions. The company also sells its own AI assistant, CoCounsel.",
     "source": "The Guardian",
     "url": "https://www.theguardian.com/business/live/2026/feb/03/gold-silver-prices-markets-stabilise-spacex-buys-xai-uk-inflation-stock-markets-business-live-news-updates",
+    "evidence": "specific",
     "date": "2026-02-03"
   },
   {
@@ -257,6 +276,7 @@
     "note": "Shares of LexisNexis owner RELX fell after Anthropic released a Claude plug-in for in-house lawyers. Investors worried that it could replace parts of paid legal research.",
     "source": "The Guardian",
     "url": "https://www.theguardian.com/business/live/2026/feb/03/gold-silver-prices-markets-stabilise-spacex-buys-xai-uk-inflation-stock-markets-business-live-news-updates",
+    "evidence": "specific",
     "date": "2026-02-03"
   },
   {
@@ -270,6 +290,7 @@
     "note": "Gartner shares dropped after a weak forecast. Easy access to AI research tools raised questions about demand for paid advice, alongside a broader slowdown in consulting.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/03/why-gartner-stock-fell-31-this-morning/",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -283,6 +304,7 @@
     "note": "Pearson fell nearly 15% after Chegg warned that ChatGPT was affecting signups. Shares rebounded the next day as analysts questioned the scale of the selloff.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2023/05/03/why-chegg-and-pearson-just-popped-duolingo-dropped/",
+    "evidence": "indirect",
     "date": "2023-05-03"
   },
   {
@@ -296,6 +318,7 @@
     "note": "Reddit fell after a study found that ChatGPT cited the site less often. The impact on traffic was uncertain because the chatbot also cut citations overall.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2025/10/02/why-reddit-stock-tumbled-this-week/",
+    "evidence": "indirect",
     "date": "2025-10-02"
   },
   {
@@ -309,6 +332,7 @@
     "note": "AppLovin fell alongside gaming stocks after Google showed off AI-generated worlds. The launch of a competing AI ad platform also weighed on shares.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/06/why-applovin-fell-double-digits-this-week/",
+    "evidence": "specific",
     "date": "2026-02-06"
   },
   {
@@ -322,6 +346,7 @@
     "note": "The Trade Desk fell after a KeyBanc analyst cut his price target, citing pressure from larger ad platforms using AI to target audiences.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/03/why-the-trade-desk-stock-plunged-to-a-new-5-year-l/",
+    "evidence": "specific",
     "date": "2026-02-03"
   },
   {
@@ -335,6 +360,7 @@
     "note": "DocuSign fell with other software stocks after a widely shared research paper outlined how companies could demand discounts by threatening to switch to AI tools.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -348,6 +374,7 @@
     "note": "Asana fell after Citrini Research described a scenario in which businesses use AI to build their own tools and negotiate lower software fees.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -361,6 +388,7 @@
     "note": "GitLab lost nearly a quarter of its value in February as analysts cut price targets during a wider selloff over AI competition in software.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/03/09/why-gitlab-stock-plummeted-248-last-month/",
+    "evidence": "indirect",
     "date": "2026-03-09"
   },
   {
@@ -374,6 +402,7 @@
     "note": "Datadog sold off alongside other software companies after a report explored how AI could weaken vendors’ pricing power. The authors described a hypothetical scenario.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -387,6 +416,7 @@
     "note": "Shopify gave up early gains after strong quarterly sales. Fears that AI would erode demand for software drove selling across the sector.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/11/why-shopify-popped-and-then-dropped-today/",
+    "evidence": "indirect",
     "date": "2026-02-11"
   },
   {
@@ -400,6 +430,7 @@
     "note": "Globant’s earnings report disappointed investors who expected AI projects to lift revenue faster. Management said demand for its new services would take time to translate into sales.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2025/08/15/globant-cant-get-its-groove-back-in-q2/",
+    "evidence": "indirect",
     "date": "2025-08-15"
   },
   {
@@ -413,6 +444,7 @@
     "note": "IBM dropped after Anthropic described how Claude could help modernize COBOL applications. IBM argued that translating the code is only a small part of replacing a mainframe system.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/24/ibm-lost-31-billion-in-1-day-on-ai-fears-should-yo/",
+    "evidence": "specific",
     "date": "2026-02-24"
   },
   {
@@ -426,6 +458,7 @@
     "note": "Slower growth forecasts fueled concerns that AI could drive down consulting fees. EPAM said it had yet to see that kind of pricing pressure.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/20/why-epam-systems-sank-this-week/",
+    "evidence": "indirect",
     "date": "2026-02-20"
   },
   {
@@ -439,6 +472,7 @@
     "note": "Investors worried that AI could cut the hours clients pay Accenture to build software and connect systems. Consulting revenue growth had also slowed.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/06/18/accenture-just-had-its-worst-day-in-years-is-ai-co/",
+    "evidence": "specific",
     "date": "2026-06-18"
   },
   {
@@ -452,6 +486,7 @@
     "note": "Xerox fell with IT services stocks after Gartner reported a decline in consulting revenue. Concerns about AI added to fears of a wider slowdown in corporate spending.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nasdaq/xrx/news/why-up-down/xerox-accenture-ibm-kyndryl-and-equifax-shares-are-falling-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -465,6 +500,7 @@
     "note": "Gallagher shares fell after insurance tools from Insurify and Tuio appeared in ChatGPT. Investors worried that buyers could compare policies directly and skip brokers.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nyse/ajg/news/why-up-down/why-arthur-j-gallagher-ajg-stock-is-trading-lower-today",
+    "evidence": "specific",
     "date": "2026-02-09"
   },
   {
@@ -478,6 +514,7 @@
     "note": "Insurance brokers including Aon sold off after Insurify released a comparison tool inside ChatGPT. Investors worried that insurance shoppers would have less need for a broker.",
     "source": "The Guardian",
     "url": "https://www.theguardian.com/business/live/2026/feb/10/global-stocks-record-highs-bp-annual-profits-slump-us-retail-sales-live-news-updates",
+    "evidence": "indirect",
     "date": "2026-02-10"
   },
   {
@@ -491,6 +528,7 @@
     "note": "Willis Towers Watson fell with other insurance brokers as Insurify introduced a ChatGPT tool for comparing policies. Share prices recovered some of those losses the next day.",
     "source": "The Guardian",
     "url": "https://www.theguardian.com/business/live/2026/feb/10/global-stocks-record-highs-bp-annual-profits-slump-us-retail-sales-live-news-updates",
+    "evidence": "indirect",
     "date": "2026-02-10"
   },
   {
@@ -504,6 +542,7 @@
     "note": "CBRE fell after earnings as investors weighed interest rates and the possibility that AI could reduce demand for offices. Management defended the role of brokers in complex deals.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/12/why-cbre-group-sank-today/",
+    "evidence": "indirect",
     "date": "2026-02-12"
   },
   {
@@ -517,6 +556,7 @@
     "note": "Unity fell 24.2% after Google demonstrated Project Genie. The prototype generated interactive worlds from prompts, raising concerns about competition for game engines.",
     "source": "The Verge",
     "url": "https://www.theverge.com/games/871348/google-project-genie-take-two-roblox-unity",
+    "evidence": "indirect",
     "date": "2026-01-30"
   },
   {
@@ -530,6 +570,7 @@
     "note": "Roblox fell 13.2% after Google showed Project Genie creating interactive worlds from prompts. At launch, those experiences lasted just 60 seconds.",
     "source": "The Verge",
     "url": "https://www.theverge.com/games/871348/google-project-genie-take-two-roblox-unity",
+    "evidence": "indirect",
     "date": "2026-01-30"
   },
   {
@@ -543,6 +584,7 @@
     "note": "Take-Two fell 7.9% after Google unveiled Project Genie. The prototype could generate interactive scenes but lacked core game features such as objectives and scoring.",
     "source": "The Verge",
     "url": "https://www.theverge.com/games/871348/google-project-genie-take-two-roblox-unity",
+    "evidence": "indirect",
     "date": "2026-01-30"
   },
   {
@@ -556,6 +598,7 @@
     "note": "CrowdStrike fell with other security stocks after Anthropic launched Claude Code Security. The new tool scans source code, while CrowdStrike focuses on protecting devices and networks.",
     "source": "The Motley Fool",
     "url": "https://www.fool.com/investing/2026/02/23/why-crowdstrike-plunged-for-the-second-day-in-row/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -569,6 +612,7 @@
     "note": "JFrog lost roughly a quarter of its value after Anthropic launched Claude Code Security. Investors worried that built-in AI tools could compete with specialist security products.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nasdaq/frog/news/why-up-down/why-jfrog-frog-stock-is-falling-today-3",
+    "evidence": "specific",
     "date": "2026-02-20"
   },
   {
@@ -582,6 +626,7 @@
     "note": "Cloudflare fell more than 8% as investors sold cybersecurity stocks after Anthropic unveiled an AI tool that checks software for vulnerabilities.",
     "source": "SiliconANGLE",
     "url": "https://siliconangle.com/2026/02/20/cybersecurity-stocks-drop-anthropic-debuts-claude-code-security/",
+    "evidence": "indirect",
     "date": "2026-02-20"
   },
   {
@@ -595,6 +640,7 @@
     "note": "Okta fell alongside other cybersecurity companies on the launch of Claude Code Security, even though Okta specializes in identity management.",
     "source": "Benzinga",
     "url": "https://www.benzinga.com/markets/tech/26/02/50768056/why-anthropics-new-ai-tool-claude-code-security-is-rattling-cybersecurity-stocks",
+    "evidence": "indirect",
     "date": "2026-02-20"
   },
   {
@@ -608,6 +654,7 @@
     "note": "Zscaler lost 5.5% when Anthropic unveiled Claude Code Security. Investors sold security stocks on worries that AI tools could replace specialist products.",
     "source": "Benzinga",
     "url": "https://www.benzinga.com/markets/tech/26/02/50768056/why-anthropics-new-ai-tool-claude-code-security-is-rattling-cybersecurity-stocks",
+    "evidence": "indirect",
     "date": "2026-02-20"
   },
   {
@@ -621,6 +668,7 @@
     "note": "Mastercard shares fell on fears that AI agents buying goods for shoppers might bypass payment networks to save on transaction fees.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -634,6 +682,7 @@
     "note": "American Express sold off after a report explored risks to card fees from AI shopping agents and to consumer credit from white-collar job losses.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -647,6 +696,7 @@
     "note": "Capital One fell as investors weighed a hypothetical scenario in which AI job losses put borrowers under pressure and shopping agents avoid card fees.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -660,6 +710,7 @@
     "note": "Synchrony fell after a report described how AI-driven job losses might affect consumer credit and automated shopping might reduce card fee revenue.",
     "source": "Sherwood News",
     "url": "https://sherwood.news/markets/software-stocks-crater-as-independent-research-piece-details-potential-ai/",
+    "evidence": "indirect",
     "date": "2026-02-23"
   },
   {
@@ -673,6 +724,7 @@
     "note": "LegalZoom fell 19.7% as Anthropic introduced a tool for automating legal work. Investors sold shares across the legal software industry.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nasdaq/lz/news/why-up-down/why-legalzoom-lz-shares-are-trading-lower-today-2",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -680,13 +732,14 @@
     "name": "ZoomInfo",
     "sector": "Data & research",
     "selloff": [
-      "2026-02-02",
-      "2026-02-03"
+      "2026-05-11",
+      "2026-05-12"
     ],
-    "note": "ZoomInfo fell 11.4% as investors sold software stocks over fears that AI could replace subscription products.",
-    "source": "StockStory",
-    "url": "https://stockstory.org/us/stocks/nasdaq/fivn/news/why-up-down/five9-rapid7-shopify-zoominfo-and-sentinelone-shares-are-falling-what-you-need-to-know",
-    "date": "2026-02-03"
+    "note": "ZoomInfo said buyers delayed purchases while deciding whether to build their own tools with AI. It also cited a weaker economy and changes to its small-business strategy when cutting its revenue forecast.",
+    "source": "ZoomInfo earnings call via The Motley Fool",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/05/11/zoominfo-gtm-q1-2026-earnings-call-transcript/",
+    "evidence": "demand",
+    "date": "2026-05-11"
   },
   {
     "ticker": "FRSH",
@@ -699,6 +752,7 @@
     "note": "Freshworks fell 10.6% in a broad software selloff as investors questioned which subscription products could withstand AI competition.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nyse/u/news/why-up-down/unity-intuit-twilio-freshworks-and-procore-technologies-shares-are-falling-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -712,6 +766,7 @@
     "note": "Toast fell 10.4% as investors sold specialized software stocks after Anthropic launched a legal tool. The announcement concerned lawyers, far from Toast’s restaurant customers.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nyse/tost/news/why-up-down/toast-autodesk-bandwidth-godaddy-and-palo-alto-networks-stocks-trade-down-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -725,6 +780,7 @@
     "note": "Autodesk joined a broad software selloff after Anthropic unveiled legal automation tools. Investors worried that other specialized software markets could face similar competition.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nyse/tost/news/why-up-down/toast-autodesk-bandwidth-godaddy-and-palo-alto-networks-stocks-trade-down-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -738,6 +794,7 @@
     "note": "Expedia fell 5.8% as fears about AI agents spread beyond subscription software to online marketplaces.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nyse/acva/news/why-up-down/acv-auctions-ebay-chewy-expedia-and-chegg-shares-are-falling-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-17"
   },
   {
@@ -751,6 +808,7 @@
     "note": "TransUnion fell 12.5% after weak consulting results from Gartner raised concerns about the outlook for information services. AI competition added to industry uncertainty.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nasdaq/exls/news/why-up-down/exl-and-transunion-shares-plummet-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -764,6 +822,7 @@
     "note": "EXL fell 18.7% as investors weighed Gartner’s weak consulting results and the longer-term threat of AI to outsourced services.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nasdaq/exls/news/why-up-down/exl-and-transunion-shares-plummet-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   },
   {
@@ -777,6 +836,7 @@
     "note": "Equifax fell 12.1% as weak results at Gartner and uncertainty about AI weighed on information services companies.",
     "source": "StockStory",
     "url": "https://stockstory.org/us/stocks/nasdaq/xrx/news/why-up-down/xerox-accenture-ibm-kyndryl-and-equifax-shares-are-falling-what-you-need-to-know",
+    "evidence": "indirect",
     "date": "2026-02-03"
   }
 ]

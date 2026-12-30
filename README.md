@@ -5,20 +5,24 @@
 [![Checks](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/checks.yml/badge.svg)](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/checks.yml)
 [![Daily closes](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/prices.yml/badge.svg)](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/prices.yml)
 
-How did investors react when students started using ChatGPT instead of paid homework help? What happened to design software stocks when generative tools arrived? This index pairs interactive share price charts with reporting on AI-related selloffs.
+Which stocks stayed down after an AI-related selloff? The index pairs three-year share price charts with reports about how AI could change demand for a company’s products or services.
 
-[![The index showing Adobe, HubSpot, Chegg, Upwork, Fiverr and Duolingo with one-year share price charts](docs/preview.png)](https://co-dex.io/ai-casualty-index/)
+[![Three-year share price charts for Adobe, HubSpot, Chegg, Upwork, Fiverr and Wix](docs/preview.png)](https://co-dex.io/ai-casualty-index/)
 
-Try [Chegg](https://co-dex.io/ai-casualty-index/#CHGG) and select **Show on chart** to see the trading days around the selloff. Compare stocks across six time ranges, filter by sector, sort the list by return or export a filtered CSV. Search with `/` and use the arrow keys on a company’s chart to inspect each close.
+Open [Chegg](https://co-dex.io/ai-casualty-index/#CHGG) and select **Show on chart** to follow the stock from the start of its selloff through the latest close. Use [Reported impact](https://co-dex.io/ai-casualty-index/?evidence=demand) to see companies that linked weaker demand or delayed purchases to AI. [Investor concern](https://co-dex.io/ai-casualty-index/?evidence=specific) covers specific risks identified by investors or analysts.
+
+Search with `/`, filter by sector, sort the list by return or export the filtered CSV. Search for an excluded company by its exact name or ticker to see why it missed the cutoff. Use the arrow keys on a company’s chart to inspect each close.
 
 ## How companies qualify
 
-The index covers US-listed shares and depositary receipts. Each company must meet both criteria.
+We review US-listed shares and depositary receipts. The [screening rules](src/market.ts) run on every price update. Changing the chart range leaves membership unchanged.
 
-- **At least a 20% drawdown** from a closing high to a later closing low since November 30, 2022, when ChatGPT launched.
-- **At least a 5% drop during a documented selloff** that published reporting connects to AI competition, automation or changes in demand.
+1. **Company-specific evidence.** A company disclosure or published report must link a selloff of at least 5% to an AI risk affecting a specific product, service or revenue stream. Broad sector reactions alone are insufficient.
+2. **Persistent three-year loss.** The latest close must be at least 20% below its level three years earlier. The stock must also meet this test on at least 63 of the latest 126 trading days. For each day, we use the close on or before its own three-year anniversary. Days without three full years of history don’t count toward 63.
+3. **Lasting loss after the selloff.** At least 126 trading days (roughly six months) must have passed since the reported selloff ended. The latest close must still be at least 20% below the starting close.
+4. **No sustained recovery.** If the stock closed at or above the starting price for 20 consecutive trading days after the selloff, that event is retired. A subsequent decline needs a separately documented event.
 
-A company can recover and remain in the index. The highlighted selloff can be much shorter than the largest drawdown. For a one-day move, the starting price is the preceding session’s close. Longer windows follow the period discussed in the source.
+For a one-day move, the starting price is the preceding session’s close. Longer windows follow the period discussed in the source. The thresholds are editorial choices. A company leaves as soon as it fails a test. The price history stays available for future reviews.
 
 **The numbers show the full price change.** They cannot isolate AI’s contribution from earnings, interest rates or other news. Coverage is curated and incomplete. This project is for research and general information.
 
@@ -28,7 +32,7 @@ Prices are daily US dollar closes adjusted for splits, excluding dividends. Retu
 
 [Daily closes](.github/workflows/prices.yml) runs on weekdays at 23:17 UTC. It checks [Nasdaq](https://www.nasdaq.com/market-activity/stocks/screener) against the previous close, uses dated [Stock Analysis](https://stockanalysis.com/) quotes to fill gaps and falls back to full [Yahoo Finance](https://finance.yahoo.com/) histories when necessary. Only a validated, changed snapshot is committed. A failed update leaves the previous snapshot live.
 
-- [Company records](src/companies.json) include the source URL, publication date and two comparison dates for each selloff.
+- [Company records](src/companies.json) include every candidate reviewed, its evidence category, source URL, publication date and two comparison dates for the selloff.
 - [Price history](public/prices.json) maps each ticker to a series of `[YYYY-MM-DD, close]` pairs.
 - [Company marks](LOGOS.md) and [third-party notices](public/NOTICE.txt) identify the sources of logos, fonts and libraries. Market data, articles and trademarks remain subject to their respective owners’ terms.
 
@@ -47,7 +51,7 @@ Open [localhost:5173](http://localhost:5173/). Vite checks for stale prices whil
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Check return calculations, selloff criteria and the snapshot |
+| `npm test` | Check returns, persistence, recoveries, evidence and the snapshot |
 | `npm run test:prices` | Test calendar handling, validation and backup feeds offline |
 | `npm run test:ui` | Run Playwright against the dev server after `npx playwright install chromium` |
 | `npm run build` | Type-check and build a standalone site at the web root |

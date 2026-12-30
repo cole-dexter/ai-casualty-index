@@ -66,6 +66,8 @@ h1::after { content:''; display:inline-block; width:.39em; height:.82em; margin-
 .search input::-webkit-search-cancel-button { display:none }
 kbd { font:inherit; font-size:11px; border:1px solid var(--rule); padding:0 5px; border-radius:3px; color:var(--muted) }
 .sector { width:145px }
+.filters { display:flex; gap:inherit }
+.sector.evidence { width:172px }
 .sector svg { position:absolute; right:11px; pointer-events:none }
 select { appearance:none; width:100%; padding:0 29px 0 13px; height:100%; outline:none !important; text-overflow:ellipsis }
 option { background:var(--bg) }
@@ -118,6 +120,11 @@ footer { padding:24px 0 44px; border-top:1px solid var(--rule); margin-top:32px;
 footer a, section a { gap:3px }
 .empty { text-align:center; padding:90px 0 }
 .empty button { text-decoration:underline; margin-top:1em }
+.empty button + button { margin-left:22px }
+.excluded { line-height:1.7; font-size:13px }
+.excluded p { margin-top:10px }
+.excluded p:last-child { color:var(--muted) }
+dialog .excluded h2 { padding-right:28px }
 body:has(dialog[open]) { overflow:hidden }
 dialog { margin:auto; border:1px solid var(--rule); padding:0; background:var(--bg); color:var(--ink); max-width:min(94vw,740px); max-height:90dvh; width:100%; border-radius:7px }
 dialog::backdrop { background:rgba(0,0,0,.42) }
@@ -149,10 +156,10 @@ section a:hover { border-color:currentColor }
   .sector { width:138px }
   .stock h2 { font-size:16px }
 }
-@media(max-width:865px) {
+@media(max-width:960px) {
   .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .page { width:calc(100% - 40px) }
-  .toolbar { display:grid; grid-template-columns:1fr auto; gap:15px 10px }
+  .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:15px 10px }
   .layout { margin-left:auto; height:34px }
   .search { max-width:none }
   .ranges { margin-left:0; gap:5px }
@@ -175,8 +182,9 @@ section a:hover { border-color:currentColor }
   .robot { position:absolute; width:39%; top:48%; transform:translateY(-27%); right:-3px }
   .meta { font-size:11px; gap:8px }
   .cards .stock { padding:16px }
-  .toolbar { font-size:12px }
-  .sector { width:120px }
+  .toolbar { font-size:12px; gap:10px }
+  .search,.filters { grid-column:1/-1 }
+  .filters .sector { flex:1; min-width:0 }
   .search { gap:7px; padding:0 8px }
   kbd { display:none }
   .layout button { width:34px }
@@ -211,7 +219,6 @@ section a:hover { border-color:currentColor }
 }
 @media(max-width:395px) {
   .page { width:calc(100% - 28px) }
-  .sector { width:110px }
   .toolbar { gap:10px 6px; font-size:11px }
   .search { gap:4px; padding:0 5px }
   .search svg { width:14px }
@@ -225,12 +232,11 @@ section a:hover { border-color:currentColor }
 .details:focus-visible { outline:none }
 .sector.active { width:170px }
 .dates { color:var(--muted); font-size:12px; margin:0 0 9px }
-@media(max-width:865px) {
+@media(max-width:960px) {
   .sector.active { width:162px }
 }
 @media(max-width:650px) {
-  .sector { width:116px }
-  .sector.active { width:145px }
+  .filters .sector { width:auto }
   .sector select { padding:0 22px 0 9px }
   .sector svg { right:7px }
   .search input { text-overflow:ellipsis }
@@ -240,7 +246,7 @@ section a:hover { border-color:currentColor }
 .list-head div { display:flex; justify-content:space-between }
 .list-head button { justify-self:start; gap:4px }
 .list-head button:hover, .list-head [aria-pressed=true] { color:var(--ink) }
-@media(max-width:865px) {
+@media(max-width:960px) {
   .list-head { gap:3%; grid-template-columns:1fr .6fr 1fr }
 }
 @media(max-width:650px) {

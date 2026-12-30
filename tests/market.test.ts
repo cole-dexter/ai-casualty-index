@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import stocks from '../src/companies.json' with { type: 'json' }
-import { drawdown, periodStart, performance, type History, type Quote, periods } from '../src/market.ts'
+import { periodStart, performance, screen, type History, type Quote, periods } from '../src/market.ts'
 
 test('periods honor month ends, leap years and holidays', () => {
   assert.equal(periodStart('2025-03-31', '1M'), '2025-02-28')
@@ -18,38 +18,132 @@ test('periods honor month ends, leap years and holidays', () => {
   assert.equal(performance(sample, '1M').change, 200)
 })
 
-test('the peak must precede the trough', () => {
-  const sample: Quote[] = [
-    ['2024-01-02', 5],
-    ['2024-01-03', 20],
-    ['2024-01-04', 10],
-    ['2024-01-05', 30],
+// Synthetic sessions start on Monday Jan 6. Only include the earlier prices
+// needed to exercise the event and the rolling three-year comparisons.
+const company = { selloff: ['2025-01-02', '2025-01-03'], evidence: 'specific' }
+const repeat = (count: number, price: number) => Array<number>(count).fill(price)
+
+function history(closes = repeat(126, 80), anchor = 100, eventEnd = 95): Quote[] {
+  const quotes: Quote[] = [
+    ['2022-01-03', anchor],
+    [company.selloff[0], 100],
+    [company.selloff[1], eventEnd],
   ]
-  assert.deepEqual(drawdown(sample), { high: sample[1], low: sample[2], change: -50 })
+  closes.forEach((price, i) => {
+    const date = new Date(Date.UTC(2025, 0, 6 + i + 2 * Math.floor(i / 5)))
+    quotes.push([date.toISOString().slice(0, 10), price])
+  })
+  return quotes
+}
+
+function excluded(quotes: Quote[], event = company) {
+  const result = screen(quotes, event)
+  assert.ok(result && typeof result.reason === 'string' && result.reason.trim())
+  return result
+}
+
+test('both reported closes must exist in chronological order', () => {
+  const [start, end] = company.selloff
+  for (const selloff of [
+    [end, start],
+    [end, end],
+    ['2025-01-01', end],
+    [start, '2025-01-04'],
+  ]) {
+    assert.equal(screen(history(), { ...company, selloff }), null)
+  }
 })
 
-test('every company has a source, logo, ordered price series and qualifying selloff', () => {
+test('exactly 5% event loss, 126 subsequent sessions, 63 down days and 20% losses qualify', () => {
+  const result = screen(history([...repeat(63, 80.01), ...repeat(63, 80)]), company)
+  assert.ok(result)
+  assert.equal(result.reason, null)
+  assert.equal(result.sessions, 126)
+  assert.equal(result.downDays, 63)
+  assert.ok(result.threeYear !== null && Math.abs(result.threeYear + 20) < 1e-10)
+  assert.ok(Math.abs(result.sinceStart + 20) < 1e-10)
+  assert.equal(result.recoveredOn, null)
+})
+
+test('short observation periods, small event losses and indirect evidence fail separately', () => {
+  assert.equal(excluded(history(repeat(125, 80))).sessions, 125)
+  excluded(history(repeat(126, 80), 100, 95.01))
+  excluded(history(), { ...company, evidence: 'indirect' })
+  assert.equal(screen(history(), { ...company, evidence: 'demand' })?.reason, null)
+})
+
+test('fractional dollar prices qualify at the exact thresholds', () => {
+  const quotes = history(repeat(126, 0.28), 0.35, 1.33)
+  quotes[1][1] = 1.4
+  assert.equal(screen(quotes, company)?.reason, null)
+  quotes.at(-1)![1] = 0.2801
+  assert.equal(screen(quotes, company)?.reason, 'trend')
+})
+
+test('a temporary dip cannot qualify by counting closes before the last 126 sessions', () => {
+  const quotes = history([...repeat(80, 70), ...repeat(64, 90), ...repeat(62, 70)])
+  assert.equal(excluded(quotes).downDays, 62)
+})
+
+test('latest close must be down 20% against both independent baselines', () => {
+  const mildThreeYearLoss = excluded(history([...repeat(125, 70), 80], 99))
+  assert.equal(mildThreeYearLoss.downDays, 125)
+  assert.ok(mildThreeYearLoss.threeYear !== null && mildThreeYearLoss.threeYear > -20)
+  const mildEventLoss = excluded(history(repeat(126, 80.01), 110))
+  assert.equal(mildEventLoss.downDays, 126)
+  assert.ok(mildEventLoss.sinceStart > -20)
+})
+
+test('each close uses its own anniversary, rolling weekend dates back to Friday', () => {
+  const quotes = history(repeat(126, 80), 90)
+  // Only Apr 1–3, 2025 compare to the Friday high. The next Monday resets the baseline.
+  quotes.splice(1, 0, ['2022-04-01', 100], ['2022-04-04', 90])
+  assert.equal(excluded(quotes).downDays, 3)
+})
+
+test('partial history contributes no down days until a full three years are available', () => {
+  const quotes = history()
+  quotes.shift()
+  const recent = excluded(quotes)
+  assert.equal(recent.threeYear, null)
+  assert.equal(recent.downDays, 0)
+  quotes.unshift(['2022-04-04', 100])
+  const partial = excluded(quotes)
+  assert.notEqual(partial.threeYear, null)
+  assert.equal(partial.downDays, 62)
+})
+
+test('a break resets the recovery streak, and a later crash cannot erase a sustained recovery', () => {
+  const interrupted = [...repeat(19, 100), 99, ...repeat(19, 100)]
+  const brief = screen(history([...interrupted, ...repeat(150, 70)]), company)
+  assert.ok(brief)
+  assert.equal(brief.recoveredOn, null)
+  assert.equal(brief.reason, null)
+  const quotes = history([...interrupted, 100, ...repeat(25, 105), ...repeat(150, 70)])
+  const recovered = excluded(quotes)
+  assert.equal(recovered.recoveredOn, '2025-02-28') // 40th synthetic session after the event.
+  assert.equal(recovered.downDays, 126)
+})
+
+test('each reviewed company has evidence, a source, a logo and ordered closing prices', () => {
   const data: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
   assert.equal(new Set(stocks.map((s) => s.ticker)).size, stocks.length)
   assert.deepEqual(Object.keys(data).sort(), stocks.map(({ ticker }) => ticker).sort())
-  assert.equal(new Set(Object.values(data).map(rows => rows.at(-1)?.[0])).size, 1, 'Incomplete trading day')
-  for (const t of ['ADBE', 'HUBS', 'CHGG', 'UPWK', 'FVRR']) assert.ok(stocks.some((s) => s.ticker === t))
-  for (const {
-    ticker: t,
-    url,
-    note,
-    selloff: [start, end],
-  } of stocks) {
+  const lastDates = Object.values(data).map((rows) => rows.at(-1)?.[0])
+  assert.equal(new Set(lastDates).size, 1, 'Incomplete trading day')
+  for (const stock of stocks) {
+    const { ticker: t, url, note, source, evidence } = stock
     const quotes = data[t]
     assert.ok(quotes.length && existsSync('public/logos/' + t + '.svg'), t)
-    assert.ok(note && new URL(url).protocol === 'https:', t)
+    assert.ok(note && source && new URL(url).protocol === 'https:', t)
+    assert.ok(['specific', 'demand', 'indirect'].includes(evidence), t)
     assert.ok(
       quotes.every(([d, v], i) => v > 0 && Number.isFinite(v) && (i === 0 || quotes[i - 1][0] < d)),
       t,
     )
-    const byDay = new Map(quotes)
-    assert.ok(start < end && byDay.get(end)! / byDay.get(start)! <= 0.95, t)
-    assert.ok(drawdown(quotes.filter(([d]) => d >= '2022-11-30')).change <= -20, t)
+    const result = screen(quotes, stock)
+    assert.ok(result, t)
+    assert.ok(result.reason === null || result.reason.trim().length > 0, t)
     for (const p of periods) assert.ok(Number.isFinite(performance(quotes, p).change), t)
   }
 })

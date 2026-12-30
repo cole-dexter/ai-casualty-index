@@ -13,7 +13,7 @@ body:
     id: dates
     attributes:
       label: Relevant dates
-      description: Include the starting and ending closes if available.
+      description: Include the selloff dates, any sustained recovery and the latest three-year return if available.
     validations:
       required: true
   - type: input
@@ -27,6 +27,6 @@ body:
     id: context
     attributes:
       label: What should change?
-      description: Explain the AI connection or the error you found.
+      description: Identify the product or revenue at risk and say whether the company reported weaker demand. For corrections, describe the error you found.
     validations:
       required: true

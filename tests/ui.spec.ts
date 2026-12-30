@@ -1,19 +1,26 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import companies from '../src/companies.json' with { type: 'json' }
+import { screen, percent, performance, type History } from '../src/market.ts'
 
 test.use({
   baseURL: process.env.TEST_URL || 'http://localhost:5173',
   launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
 })
 
+// Membership can change every trading day, including on the scheduled update.
+const prices: History = JSON.parse(readFileSync('public/prices.json', 'utf8'))
+const active = companies.filter((c) => screen(prices[c.ticker], c)?.reason === null)
+
 test('company exploration, keyboard access, search and export', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('./')
   const cards = page.locator('.stock')
-  await expect(cards.first()).toContainText('Adobe')
-  await expect(page.locator('.mark')).toHaveCount(companies.length)
+  const first = active[0]
+  await expect(cards.locator('.ticker')).toHaveText(active.map((c) => c.ticker))
+  await expect(page.locator('.mark')).toHaveCount(active.length)
   await expect
     .poll(() =>
       page
@@ -21,17 +28,25 @@ test('company exploration, keyboard access, search and export', async ({ page })
         .evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
     )
     .toBeTruthy()
-  const initial = await cards.first().locator('.change').innerText()
-  await page.getByRole('button', { name: '3Y' }).click()
-  await expect(cards.first().locator('.change')).not.toHaveText(initial)
+  await expect(page.getByRole('button', { name: '3Y' })).toHaveAttribute('aria-pressed', 'true')
+  const quotes = prices[first.ticker]
+  await expect(cards.first().locator('.change')).toHaveText(percent(performance(quotes, '3Y').change))
+  await page.getByRole('button', { name: '1M' }).click()
+  await expect(cards.first().locator('.change')).toHaveText(percent(performance(quotes, '1M').change))
+  await expect(cards).toHaveCount(active.length)
   await cards.first().locator('.plot').hover()
   await expect(page.locator('.tooltip')).toBeVisible()
   await cards.first().locator('.plot').click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('AI-related selloff')
+  await expect(dialog).toContainText('Reported selloff')
+  await expect(dialog).toContainText('Since the selloff began')
   await dialog.getByText('Show on chart').click()
   await expect(dialog.locator('.highlight')).toBeVisible()
-  await dialog.getByText('Back to 3Y').click()
+  await expect(dialog.locator('.change')).toHaveText(percent(screen(quotes, first)!.sinceStart))
+  await expect(dialog.locator('.price strong')).toHaveText(
+    await cards.first().locator('.price strong').innerText(),
+  )
+  await dialog.getByText('Back to 1M').click()
   await expect(dialog.locator('.highlight')).toHaveCount(0)
   await dialog.getByText('5Y').click()
   const plot = dialog.getByRole('slider')
@@ -42,48 +57,78 @@ test('company exploration, keyboard access, search and export', async ({ page })
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await page.getByText('methodology').click()
-  await expect(dialog).toContainText('20%')
+  await expect(dialog).toContainText(active.length + ' of ' + companies.length)
+  await expect(dialog).toContainText('63 of the last 126')
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(dialog).toHaveCount(0)
   await page.keyboard.press('/')
   const search = page.getByRole('searchbox')
   await expect(search).toBeFocused()
-  await search.fill('CHGG')
-  await expect(cards).toHaveCount(1)
-  await page.getByRole('combobox').selectOption('Freelance')
+  await search.fill('CRWD')
+  await expect(cards).toHaveCount(0)
+  await expect(page.locator('.excluded')).toContainText('CrowdStrike is outside the index')
+  await expect(page.locator('.excluded')).toContainText(percent(performance(prices.CRWD, '3Y').change))
+  await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled()
   await page.getByText('Clear filters').click()
-  await page.getByRole('combobox').selectOption('Freelance')
-  await expect(cards).toHaveCount(2)
+
+  const demand = active.filter((c) => c.evidence === 'demand')
+  await page.getByLabel('Filter by AI evidence').selectOption('demand')
+  await expect(cards.locator('.ticker')).toHaveText(demand.map((c) => c.ticker))
+  await page.reload()
+  await expect(cards).toHaveCount(demand.length)
+  await page.getByLabel('Filter by AI evidence').selectOption('')
+  const sector = first.sector
+  const group = active.filter((c) => c.sector === sector)
+  await search.fill(active.find((c) => c.sector !== sector)!.ticker)
+  await page.getByLabel('Filter by sector').selectOption(sector)
+  await page.getByText('Clear filters').click()
+  await page.getByLabel('Filter by sector').selectOption(sector)
+  await expect(cards).toHaveCount(group.length)
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export CSV' }).click()
   const csv = await readFile(await (await download).path(), 'utf8')
-  expect(csv.split('\r\n')).toHaveLength(3)
-  expect(csv).toContain('UPWK')
+  expect(csv.split('\r\n')).toHaveLength(group.length + 1)
+  expect(csv).toContain('3Y return (%)')
+  expect(csv).toContain('Return since selloff start (%)')
+  expect(csv).toContain(first.ticker)
+  expect(csv).not.toContain('CRWD')
+  const sorted = group.map((c) => c.name).sort((a, b) => a.localeCompare(b))
   await page.getByRole('button', { name: 'List view' }).click()
   await page.getByText('Company', { exact: true }).click()
-  await expect(cards.first()).toContainText('Fiverr')
+  await expect(cards.locator('h2')).toHaveText(sorted)
   await page.getByText('Company', { exact: true }).click()
-  await expect(cards.first()).toContainText('Upwork')
+  await expect(cards.locator('h2')).toHaveText(sorted.reverse())
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.locator('.rows .stock')).toHaveCount(2)
+  await expect(page.locator('.rows .stock')).toHaveCount(group.length)
   await page.getByRole('button', { name: 'Grid view' }).click()
-  await page.getByRole('button', { name: 'View Fiverr details' }).click()
-  await expect(dialog).toContainText('Fiverr')
+  await page.getByRole('button', { name: 'View ' + first.name + ' details' }).click()
+  await expect(dialog).toContainText(first.name)
   await page.goBack()
   await expect(dialog).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
 test('compact screens, direct links and changing ranges', async ({ page }) => {
-  await page.goto('./#CHGG')
-  await expect(page.getByRole('dialog')).toContainText('Chegg')
+  await page.goto('./#CRWD')
+  await expect(page.getByRole('dialog')).toContainText('CrowdStrike is outside the index')
+  await expect(page.getByRole('dialog').getByRole('slider')).toHaveCount(0)
+  await page.goto('./#' + active[0].ticker)
+  await expect(page.getByRole('dialog')).toContainText(active[0].name)
   await page.getByRole('button', { name: 'Close' }).click()
-  for (const width of [320, 390, 600, 768, 900, 1100, 1440]) {
+  for (const width of [320, 390, 600, 651, 768, 900, 961, 1100, 1440]) {
     await page.setViewportSize({ width, height: 845 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toEqual(width)
     await page.getByRole('button', { name: '5Y' }).click()
     await page.getByRole('button', { name: '1M' }).click()
   }
+})
+
+test('a snapshot with no eligible stocks still explains the criteria', async ({ page }) => {
+  await page.route('**/prices.json', (route) => route.fulfill({ json: { CRWD: prices.CRWD } }))
+  await page.goto('./')
+  await expect(page.getByRole('status')).toContainText('No companies currently qualify.')
+  await page.getByText('methodology').click()
+  await expect(page.getByRole('dialog')).toContainText('0 of ' + companies.length)
 })

@@ -1,7 +1,7 @@
 {
   "name": "ai-casualty-index",
   "version": "1.0.0",
-  "description": "Interactive charts and sourced AI-related equity selloffs.",
+  "description": "Interactive charts of sustained stock declines at companies facing AI disruption.",
   "scripts": {
     "test": "node --test tests/*.test.ts",
     "dev": "vite",
