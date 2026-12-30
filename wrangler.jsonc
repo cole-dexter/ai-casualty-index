@@ -1,10 +1,21 @@
 {
   "name": "ai-casualty-index",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-17",
   "workers_dev": false,
   "preview_urls": false,
+  "triggers": { "crons": ["17,47 * * * *"] },
+  "kv_namespaces": [
+    { "binding": "INDEX_DATA", "id": "ce88703d790f44ebb181bdcccc37b940" }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+  },
   // The two path routes are managed on the co-dex.io zone in Cloudflare.
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/ai-casualty-index/prices.json"],
     "directory": "./dist",
     "html_handling": "auto-trailing-slash"
   }

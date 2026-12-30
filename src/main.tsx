@@ -32,19 +32,22 @@ import {
   type Quote,
 } from './market'
 import universe from './companies.json'
+import type { Snapshot } from '../worker/portfolio'
 import archivedPrices from './archived-prices.json?raw'
 import Robot from './Robot'
 import { Chart } from './Chart'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 
-type Stock = (typeof universe)[number] & {
+type RecordEntry = (typeof universe)[number]
+type Archive = Omit<NonNullable<RecordEntry['archive']>, 'transcript'> & { transcript?: string }
+type Stock = Omit<RecordEntry, 'archive'> & {
+  archive?: Archive
   quotes: Quote[]
   assessment: NonNullable<ReturnType<typeof screen>>
 }
 type Selection = Stock & ReturnType<typeof performance>
 const archived: History = JSON.parse(archivedPrices)
-const listedCount = universe.filter((company) => !company.archive).length
 const evidenceLabel = (stock: Stock) =>
   stock.evidence === 'demand' ? 'Reported impact' : 'Investor concern'
 const query = new URLSearchParams(location.search)
@@ -210,9 +213,11 @@ function ListingHistory({ archive }: { archive: NonNullable<Stock['archive']> })
       <h3>Last {archive.exchange} close · {displayDate(archive.lastClose)}</h3>
       <p>{archive.summary}</p>
       <div className="sources">
-        <a href={archive.transcript} target="_blank" rel="noreferrer">
-          Earnings call <ArrowUpRight size={15} />
-        </a>
+        {archive.transcript && (
+          <a href={archive.transcript} target="_blank" rel="noreferrer">
+            Earnings call <ArrowUpRight size={15} />
+          </a>
+        )}
         <a href={archive.filing} target="_blank" rel="noreferrer">
           SEC filing <ArrowUpRight size={15} />
         </a>
@@ -383,11 +388,13 @@ function CompanyDetails({ company, initial }: { company: Stock; initial: Period 
 
 function Methodology({
   count,
+  listedCount,
   former,
   visible,
   period,
 }: {
   count: number
+  listedCount: number
   former: number
   visible: Selection[]
   period: Period
@@ -441,8 +448,9 @@ function Methodology({
         <h3>Coverage and prices</h3>
         <p>
           We recheck selected US stocks and depositary receipts with every price update, regardless
-          of chart range. We assess former listings at their final exchange close and exclude later
-          over-the-counter trades.
+          of chart range. The automated search flags leads for review. Each addition needs a
+          company-specific source. We verify delistings against SEC filings and price history,
+          then test the stock at its final exchange close. Later OTC trades are excluded.
         </p>
         <p>
           Daily USD closes from{' '}
@@ -462,6 +470,7 @@ function Methodology({
           >
             Coverage review <ArrowUpRight size={15} />
           </a>
+          <a href={import.meta.env.BASE_URL + 'review/'}>Live screening <ArrowUpRight size={15} /></a>
           <button
             disabled={!visible.length}
             onClick={() => exportCSV(visible, period)}
@@ -560,15 +569,18 @@ function OutsideIndex({ stock }: { stock: Stock }) {
   )
 }
 
-function App({ data }: { data: History }) {
+function App({ data, retired }: { data: History; retired: Snapshot['retired'] }) {
+  const listedCount = universe.filter(company => !company.archive && !retired[company.ticker]).length
   const reviewed = useMemo(
     () =>
       universe.flatMap((company) => {
-        const quotes = (company.archive ? archived : data)[company.ticker]
+        const moved = !company.archive ? retired[company.ticker] : undefined
+        const quotes = moved?.quotes ?? (company.archive ? archived : data)[company.ticker]
         const assessment = quotes && screen(quotes, company)
-        return assessment ? [{ ...company, quotes, assessment }] : []
+        const archive: Archive | undefined = company.archive ?? moved?.archive
+        return assessment ? [{ ...company, archive, quotes, assessment }] : []
       }),
-    [data],
+    [data, retired],
   )
   const stocks = useMemo(() => reviewed.filter((c) => !c.assessment.reason), [reviewed])
   const currentCount = stocks.filter((c) => !c.archive).length
@@ -848,6 +860,7 @@ function App({ data }: { data: History }) {
         <Modal close={close} label="Methodology" heading={<h2>methodology</h2>}>
           <Methodology
             count={currentCount}
+            listedCount={listedCount}
             former={stocks.length - currentCount}
             visible={visible}
             period={period}
@@ -868,10 +881,12 @@ function App({ data }: { data: History }) {
 }
 
 const root = createRoot(document.getElementById('root')!)
-fetch(import.meta.env.BASE_URL + 'prices.json')
+fetch(import.meta.env.BASE_URL + 'prices.json', {
+  headers: { Accept: 'application/vnd.ai-casualty-index+json' },
+})
   .then((r) => r.json())
   .then((data) => {
-    root.render(<App data={data} />)
+    root.render(<App data={data.prices ?? data} retired={data.retired ?? {}} />)
   })
   .catch(() =>
     root.render(

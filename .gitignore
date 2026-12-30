@@ -10,6 +10,7 @@ playwright-report
 !.env.example
 .dev.vars*
 .wrangler/
+worker-configuration.d.ts
 .venv/
 .DS_Store
 *.log

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily research queue · AI Casualty Index</title>
+  <meta name="description" content="Review companies that pass the price screen and see which declines occurred near SEC filings that mention AI.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('./font.woff2') format('woff2');
+      font-weight: 100 800;
+      font-display: swap;
+    }
+    :root {
+      font: 15px/1.6 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color-scheme: light;
+      background: #fff;
+      --ink: #000;
+      color: var(--ink);
+      --muted: #595959;
+      --rule: #e2e2e2;
+      --loss: #c72b24;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; background: #000; --ink: #fff; --muted: #ababab; --rule: #303030; --loss: #ff7069 }
+    }
+    body { box-sizing: border-box; max-width: 840px; padding: 3rem 1.25rem; margin: auto; font-size: .92rem; overflow-wrap: anywhere }
+    h1, h2, h3, p { margin: 0 }
+    h1, h2, h3, strong { font-size: 1rem; font-weight: 600 }
+    a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 3px }
+    a:hover { text-decoration-color: currentColor }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
+    nav, .line, .event, .filing, .stats { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline }
+    nav, .line { justify-content: space-between }
+    nav { margin-bottom: 1.75rem }
+    nav a { padding-block: .4rem }
+    h1, h2 { margin-bottom: .5rem }
+    .intro { text-wrap: pretty }
+    .stats, #status, section, footer { margin-top: 1.6rem }
+    .stats { justify-content: space-between; padding: .7rem 0; border-block: 1px solid var(--rule) }
+    .stats strong, .filing a { color: var(--ink) }
+    .muted, #status, .stats, footer, .filing { font-size: .85rem; color: var(--muted) }
+    h2 span, h3 span { font-weight: 400; margin-left: .65rem }
+    h3 { flex: 1; min-width: min(100%, 12rem) }
+    h3 span { font-size: .92rem }
+    article, .listing { padding: .9rem 0; border-top: 1px solid var(--rule) }
+    .event { margin-block: .55rem .2rem }
+    .event strong { font-size: inherit }
+    .loss { color: var(--loss) }
+    .filing { margin-bottom: .5rem }
+    .note { margin-bottom: .75rem }
+    .three { white-space: nowrap }
+    footer { border-top: 1px solid var(--rule); padding-top: 1rem }
+    footer .line { margin-top: .4rem }
+    @media (max-width: 560px) {
+      body { font-size: .87rem; padding: 1.5rem 1rem }
+      nav, .line, .event, .filing { column-gap: .65rem }
+      .stats { display: grid; gap: .3rem }
+      .event span:last-child { flex-basis: 100% }
+      .muted, .filing, footer { font-size: .81rem }
+    }
+  </style>
+  <script src="./review.js" defer></script>
+</head>
+<body>
+  <nav aria-label="Index">
+    <a href="../">← ai casualty index</a>
+    <a href="../#methodology">methodology</a>
+  </nav>
+  <main>
+    <div class="line">
+      <h1>daily research queue</h1>
+      <span class="muted" id="as-of"></span>
+    </div>
+    <p class="intro">These candidates passed the price screen. Before a company can join the index, a reviewer must verify that a source links the decline to a specific AI risk.</p>
+    <noscript><p>Enable JavaScript to view the report or <a href="../review.json">open the data</a>.</p></noscript>
+    <p id="status" role="status"></p>
+    <div id="report" hidden>
+      <div class="stats" id="stats"></div>
+      <p class="muted" id="errors"></p>
+      <section>
+        <h2>filing matches<span class="muted" id="matches-count"></span></h2>
+        <p class="muted note">A nearby SEC filing matched the search terms shown. Timing alone cannot tell us why shares fell.</p>
+        <div id="matches"></div>
+      </section>
+      <section>
+        <h2>price only<span class="muted" id="prices-count"></span></h2>
+        <p class="muted note">These declines have no matching filing in this search.</p>
+        <div id="prices"></div>
+      </section>
+      <section>
+        <h2>delisting checks</h2>
+        <div id="archive"></div>
+        <p class="muted" id="pending"></p>
+      </section>
+      <footer>
+        <p id="updated"></p>
+        <div class="line" id="sources"></div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

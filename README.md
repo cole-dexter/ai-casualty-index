@@ -3,7 +3,6 @@
 [**Explore the live index ↗**](https://co-dex.io/ai-casualty-index/) · [How it works](#how-companies-qualify) · [Coverage review](docs/coverage-review.md) · [Suggest a company](https://github.com/cole-dexter/ai-casualty-index/issues/new?template=company.yml)
 
 [![Checks](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/checks.yml/badge.svg)](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/checks.yml)
-[![Daily closes](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/prices.yml/badge.svg)](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/prices.yml)
 
 Which stocks stayed down after an AI-related selloff? The index pairs three-year share price charts with reports about how AI could change demand for a company’s products or services.
 
@@ -36,9 +35,11 @@ For a former listing, we run the same tests at the final exchange close and pres
 
 Prices are daily US dollar closes adjusted for splits, excluding dividends. Returns compare the latest close with the close on or before the selected start date, or the earliest available close for newer listings. YTD uses the prior year’s last close.
 
-[Daily closes](.github/workflows/prices.yml) runs on weekdays at 23:17 UTC. It checks [Nasdaq](https://www.nasdaq.com/market-activity/stocks/screener) against the previous close, uses dated [Stock Analysis](https://stockanalysis.com/) quotes to fill gaps and falls back to full [Yahoo Finance](https://finance.yahoo.com/) histories when necessary. Only a validated, changed snapshot is committed. A failed update leaves the previous snapshot live.
+The [Cloudflare Worker](worker/index.ts) scans 24 tickers every half hour and refreshes the list of companies, AI-related SEC filings and delisting notices daily. It checks closing prices after 5 p.m. New York time. Workers KV keeps the latest complete snapshot and screening results between deployments. GitHub runs checks on code changes.
+
+The [live research queue](https://co-dex.io/ai-casualty-index/review/) separates price patterns from those with a nearby SEC filing. A match still needs a reviewer to verify the AI connection. [How the automation works](docs/automation.md) covers the schedule, confirmation rules, data sources and failure handling.
 
 - [Company records](src/companies.json) include each tracked candidate, its evidence category, sources, publication date and two comparison dates for the selloff. The [broader price screen](docs/price-screen-2026-12-29.csv) is a dated research snapshot.
-- [Price history](public/prices.json) maps each ticker to a series of `[YYYY-MM-DD, close]` pairs.
-- [Former listings](src/archived-prices.json) use the same format and are separate from the daily refresh.
+- [Live prices](https://co-dex.io/ai-casualty-index/prices.json) map each current ticker to `[YYYY-MM-DD, close]` pairs. [Local prices](public/prices.json) bootstrap the Worker and serve as the static fallback.
+- [Historical archives](src/archived-prices.json) and newly confirmed former listings in KV are separate from the daily refresh.
 - [Company marks](LOGOS.md) and [third-party notices](public/NOTICE.txt) identify the sources of logos, fonts and libraries. Market data, articles and trademarks remain subject to their respective owners’ terms.

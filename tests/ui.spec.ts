@@ -254,3 +254,53 @@ test('an acquired company stops at its last exchange close without a successor t
   await page.goto('./?q=LPSN#GETY')
   await expect(page.getByRole('dialog', { name: 'Getty Images details' }).getByText('Show on chart')).toBeVisible()
 })
+
+test('a Worker-confirmed exit uses the last close and disappears from the live count and CSV', async ({ page }) => {
+  const { ticker, name } = active[0]
+  const quotes = prices[ticker]
+  const removed = {
+    archive: {
+      exchange: 'Nasdaq', lastClose: quotes.at(-1)![0], summary: 'Last confirmed exchange session.',
+      filing: 'https://www.sec.gov/', prices: 'https://stockanalysis.com/',
+    },
+    quotes,
+  }
+  const remaining = { ...prices }
+  delete remaining[ticker]
+  await page.route('**/prices.json', (route) =>
+    route.fulfill({ json: { prices: remaining, retired: { [ticker]: removed } } }),
+  )
+  await page.goto('./')
+  await expect(page.locator('#companies .stock')).toHaveCount(active.length - 1)
+  await expect(page.locator('#former')).toContainText(name)
+  await page.getByRole('button', { name: 'Methodology', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText((active.length - 1) + ' of ' + (listed.length - 1))
+  const download = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export CSV' }).click()
+  expect(await readFile(await (await download).path(), 'utf8')).not.toContain('"' + ticker + '"')
+})
+
+test('screening queue separates research leads from published companies', async ({ page }) => {
+  await page.route('**/review.json', route => route.fulfill({ json: {
+    size: 1200, checked: 30, errors: 1, pending: ['TEST'], archive: [],
+    updated: '2026-12-30T12:00:00Z', asOf: '2026-12-29', sources: {},
+    candidates: [{
+      ticker: 'XYZ', name: '<img>Example', checked: '2026-12-30', lastClose: '2026-12-29',
+      threeYear: -45, downDays: 100,
+      events: [
+        {from:'2025-01-10', to:'2025-01-13', move:-10, since:-35, filing: {
+          date: '2025-01-10', url: 'https://www.sec.gov/', form: '8-K', phrase: 'AI competition',
+        }},
+        {from:'2024-01-16', to:'2024-01-17', move:-20, since:-50},
+      ],
+    }],
+  }}))
+  await page.goto('./#methodology')
+  await page.getByRole('link', { name: 'Live screening' }).click()
+  await expect(page.locator('#matches')).toContainText('AI competition')
+  await expect(page.locator('#prices')).toContainText('−20.00%')
+  await expect(page.locator('article img')).toHaveCount(0)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})

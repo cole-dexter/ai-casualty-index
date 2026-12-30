@@ -8,6 +8,9 @@ const root = 'dist/ai-casualty-index'
 await mkdir(root)
 for (const name of files) await rename(join('dist', name), join(root, name))
 await copyFile('docs/preview.png', join(root, 'preview.png'))
+await copyFile('docs/price-screen-2026-12-29.csv', join(root, 'screen.csv'))
+await mkdir(join(root, 'review'), { recursive: true })
+await copyFile('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2', join(root, 'review/font.woff2'))
 const commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || 'local'
 await writeFile(join(root, 'version.json'), JSON.stringify({ commit }) + '\n')
 await writeFile('dist/_headers', `/ai-casualty-index/*
