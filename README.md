@@ -1,32 +1,62 @@
 # AI Casualty Index
 
-A responsive directory of US-listed shares, including depositary receipts, with daily USD closing prices, interactive charts and a linked article for each AI-related selloff. The website uses React, TypeScript and Vite. It uses the visual language of [co-dex.io](https://co-dex.io) and makes no changes to the portfolio.
+[**Explore the live index ↗**](https://co-dex.io/ai-casualty-index/) · [How it works](#how-companies-qualify) · [Suggest a company](https://github.com/cole-dexter/ai-casualty-index/issues/new?template=company.yml)
 
-## Run
+[![Checks](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/checks.yml/badge.svg)](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/checks.yml)
+[![Daily closes](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/prices.yml/badge.svg)](https://github.com/cole-dexter/ai-casualty-index/actions/workflows/prices.yml)
 
-Use Node 24 and npm. Run `npm ci` followed by `npm run dev`. The included snapshot works offline after installation. Use `npm run build` to produce the static site in `dist/`, served at the root of a web origin. Run `npm run preview` to check a build locally.
+How did investors react when students started using ChatGPT instead of paid homework help? What happened to design software stocks when generative tools arrived? This index pairs interactive share price charts with reporting on AI-related selloffs.
 
-The Vite servers check for new closing prices at startup and hourly. The refresh script needs Python 3.10+ with the America/New_York time zone available and network access to Yahoo Finance. It attempts an update once per weekday after 5 pm Eastern, including catch-up after a server restart. It keeps the prior data for any ticker that fails validation. Reload the page to see new closes. Use `npm run refresh` for a manual refresh, or `npm run refresh -- ADBE HUBS` for specific symbols. A standalone static deployment needs a scheduled refresh and rebuild to receive new data. Check the data provider’s redistribution terms before publishing.
+[![The index showing Adobe, HubSpot, Chegg, Upwork, Fiverr and Duolingo with one-year share price charts](docs/preview.png)](https://co-dex.io/ai-casualty-index/)
 
-## Coverage
+Try [Chegg](https://co-dex.io/ai-casualty-index/#CHGG) and select **Show on chart** to see the trading days around the selloff. Compare stocks across six time ranges, filter by sector, sort the list by return or export a filtered CSV. Search with `/` and use the arrow keys on a company’s chart to inspect each close.
 
-The index is curated. A qualifying stock has both a closing-price drawdown of at least 20% since November 30, 2022 and a decline of 5% or more during an AI-related selloff covered in published reporting. The reported selloff and the largest drawdown can cover different periods. Dates in the selloff field are the two comparison closes, including the preceding close for a one-day move. The displayed return includes every influence on the price. It does not estimate a causal effect of AI.
+## How companies qualify
 
-- `src/companies.json` contains the company order, sectors, selloff dates, reporting links, article dates and editorial notes.
-- `public/prices.json` contains daily closes adjusted for splits. Charts omit weekends and market holidays. Percentage returns exclude dividends.
-- To add coverage, refresh the symbol, verify its article and dates, add its entry and supply a monochrome SVG in `public/logos`. Document the mark in `LOGOS.md`. Run the data tests before release.
-- Search with `/`. Select a company for a larger chart. Use the arrow keys, Home and End to inspect individual closes when the detail chart has focus. The selloff view highlights the reported period with up to 12 surrounding sessions on each side.
+The index covers US-listed shares and depositary receipts. Each company must meet both criteria.
 
-## Verification
+- **At least a 20% drawdown** from a closing high to a later closing low since November 30, 2022, when ChatGPT launched.
+- **At least a 5% drop during a documented selloff** that published reporting connects to AI competition, automation or changes in demand.
 
-Run `npm test` for the data, date calculations and drawdown checks. Run `npx playwright install chromium` if needed. With the server running, use `TEST_URL=http://localhost:5173 npm run test:ui`, adjusting the port as appropriate. The browser suite defaults to port 3000 and accepts `CHROMIUM_PATH` for an existing Chromium installation.
+A company can recover and remain in the index. The highlighted selloff can be much shorter than the largest drawdown. For a one-day move, the starting price is the preceding session’s close. Longer windows follow the period discussed in the source.
 
-## Portfolio deployment
+**The numbers show the full price change.** They cannot isolate AI’s contribution from earnings, interest rates or other news. Coverage is curated and incomplete. This project is for research and general information.
 
-[Open the live tracker](https://co-dex.io/ai-casualty-index/)
+## Data and updates
 
-Run `npm run build:portfolio` for the portfolio build. It sets the asset base to `/ai-casualty-index/` for JavaScript, CSS, fonts, icons, logos and prices. The hosting repository is [cole-dexter/co-dex.io](https://github.com/cole-dexter/co-dex.io). Its Cloudflare deployment serves the contents of this build’s `dist/` directory from `public/ai-casualty-index/`. The portfolio homepage and other projects use their own assets.
+Prices are daily US dollar closes adjusted for splits, excluding dividends. Returns compare the latest close with the close on or before the selected start date, or the earliest available close for newer listings. YTD uses the prior year’s last close.
 
-For a new release, test and build this repo, sync the resulting files into that directory, retain any newer daily closes from the live site and commit the portfolio update. Check the deployed URL with `TEST_URL=https://co-dex.io/ai-casualty-index/ npm run test:ui`. Changes to this source repository alone do not change the live portfolio.
+[Daily closes](.github/workflows/prices.yml) runs on weekdays at 23:17 UTC. It checks [Nasdaq](https://www.nasdaq.com/market-activity/stocks/screener) against the previous close, uses dated [Stock Analysis](https://stockanalysis.com/) quotes to fill gaps and falls back to full [Yahoo Finance](https://finance.yahoo.com/) histories when necessary. Only a validated, changed snapshot is committed. A failed update leaves the previous snapshot live.
 
-The [portfolio refresh workflow](https://github.com/cole-dexter/co-dex.io/actions/workflows/ai-casualty-prices.yml) checks the Nasdaq market calendar and bulk quotes each weekday at 23:17 UTC. It uses a pinned copy of this repository’s `scripts/daily_close.py` and the live portfolio snapshot. It checks each new price against the prior close implied by Nasdaq’s net change. If Nasdaq is unavailable or sessions are missing, it checks dated Stock Analysis closes and verifies overlap with the snapshot. A split or unmatched history requires a full history refresh. If refresh or validation fails, the published snapshot stays unchanged. Update the workflow’s pinned commit when changing the scripts, company set or data validation.
+- [Company records](src/companies.json) include the source URL, publication date and two comparison dates for each selloff.
+- [Price history](public/prices.json) maps each ticker to a series of `[YYYY-MM-DD, close]` pairs.
+- [Company marks](LOGOS.md) and [third-party notices](public/NOTICE.txt) identify the sources of logos, fonts and libraries. Market data, articles and trademarks remain subject to their respective owners’ terms.
+
+## Run locally
+
+Use Node.js 24 and npm. The included snapshot works without API keys. Python 3.10 or newer with US Eastern time zone data is needed for price updates and their tests.
+
+```sh
+git clone https://github.com/cole-dexter/ai-casualty-index.git
+cd ai-casualty-index
+npm ci
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173/). Vite checks for stale prices while running. For a manual history refresh, use `npm run refresh` or specify symbols with `npm run refresh -- ADBE HUBS`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Check return calculations, selloff criteria and the snapshot |
+| `npm run test:prices` | Test calendar handling, validation and backup feeds offline |
+| `npm run test:ui` | Run Playwright against the dev server after `npx playwright install chromium` |
+| `npm run build` | Type-check and build a standalone site at the web root |
+| `npm run build:portfolio` | Build the production tree under `dist/ai-casualty-index/` |
+
+## Deployment
+
+Cloudflare Workers Builds watches `main` in this repository. It runs `npm test && npm run build:portfolio` before publishing the static files in `dist/` with `npx wrangler deploy`. The tracker serves [co-dex.io/ai-casualty-index/](https://co-dex.io/ai-casualty-index/) independently of the [portfolio](https://github.com/cole-dexter/co-dex.io). The [deployed revision](https://co-dex.io/ai-casualty-index/version.json) identifies the source commit.
+
+Cloudflare routes `co-dex.io/ai-casualty-index` and `co-dex.io/ai-casualty-index/*` to the `ai-casualty-index` Worker. Route assignments are managed in the Cloudflare zone. The domain’s other paths stay with the portfolio Worker.
+
+Pull requests run [GitHub checks](.github/workflows/checks.yml) without deploying. See [Contributing](CONTRIBUTING.md) to propose a correction, add coverage or test the production path locally.

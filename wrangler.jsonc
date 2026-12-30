@@ -1,0 +1,11 @@
+{
+  "name": "ai-casualty-index",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  // The two path routes are managed on the co-dex.io zone in Cloudflare.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}

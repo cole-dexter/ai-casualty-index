@@ -1,0 +1,32 @@
+name: Company suggestion or data correction
+description: Suggest a qualifying stock or flag an error in a chart or report.
+title: "[Coverage] "
+body:
+  - type: input
+    id: company
+    attributes:
+      label: Company and US ticker
+      placeholder: Adobe (ADBE)
+    validations:
+      required: true
+  - type: input
+    id: dates
+    attributes:
+      label: Relevant dates
+      description: Include the starting and ending closes if available.
+    validations:
+      required: true
+  - type: input
+    id: report
+    attributes:
+      label: Source URL
+      description: Link to reporting or price history that supports the change.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What should change?
+      description: Explain the AI connection or the error you found.
+    validations:
+      required: true
