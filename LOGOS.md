@@ -28,9 +28,11 @@ The following marks use paths from TradingView’s symbol library. Where a symbo
 | APP | [applovin](https://s3-symbol-logo.tradingview.com/applovin--big.svg) |
 | CBRE | [cbre-group](https://s3-symbol-logo.tradingview.com/cbre-group--big.svg) |
 | CHGG | [chegg](https://s3-symbol-logo.tradingview.com/chegg--big.svg) |
+| CLVT | [clarivate](https://s3-symbol-logo.tradingview.com/clarivate--big.svg) |
 | COF | [capital-one](https://s3-symbol-logo.tradingview.com/capital-one--big.svg) |
 | CRWD | [crowdstrike](https://s3-symbol-logo.tradingview.com/crowdstrike--big.svg) |
 | DAVA | [endava](https://s3-symbol-logo.tradingview.com/endava--big.svg) |
+| DOX | [amdocs](https://s3-symbol-logo.tradingview.com/amdocs--big.svg) |
 | EFX | [equifax](https://s3-symbol-logo.tradingview.com/equifax--big.svg) |
 | EXLS | [exlservice](https://s3-symbol-logo.tradingview.com/exlservice--big.svg) |
 | FRSH | [freshworks](https://s3-symbol-logo.tradingview.com/freshworks--big.svg) |

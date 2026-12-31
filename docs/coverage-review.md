@@ -1,5 +1,7 @@
 # Coverage review · December 29, 2026
 
+**Follow-up** · [December 31 review of the first 15 companies flagged by the Worker](review-2026-12-31.md)
+
 [Live index](https://co-dex.io/ai-casualty-index/) · [Screening rules](../README.md#how-companies-qualify) · [366 ticker results (CSV)](price-screen-2026-12-29.csv)
 
 We added **10 current listings and one former listing** after screening 366 additional US tickers. At the December 29 close, 24 of the 72 companies we follow daily qualified. Two more qualified at their last exchange close, Getty Images and LivePerson.

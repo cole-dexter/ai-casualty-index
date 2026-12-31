@@ -37,7 +37,7 @@ Prices are daily US dollar closes adjusted for splits, excluding dividends. Retu
 
 The [Cloudflare Worker](worker/index.ts) scans 36 tickers every half hour and refreshes the list of companies, AI-related SEC filings and delisting notices daily. It checks closing prices after 5 p.m. New York time. Workers KV keeps the latest complete snapshot and screening results between deployments. GitHub runs checks on code changes.
 
-The [live research queue](https://co-dex.io/ai-casualty-index/review/) separates price patterns from those with a nearby SEC filing. A match still needs a reviewer to verify the AI connection. [How the automation works](docs/automation.md) covers the schedule, confirmation rules, data sources and failure handling.
+The [live research queue](https://co-dex.io/ai-casualty-index/review/) separates price patterns from those with a nearby SEC filing. A match still needs a reviewer to verify the AI connection. The [first 15 decisions](docs/review-2026-12-31.md) explain why Clarivate and Amdocs qualified. [How the automation works](docs/automation.md) covers the schedule, confirmation rules, data sources and failure handling.
 
 - [Company records](src/companies.json) include each tracked candidate, its evidence category, sources, publication date and two comparison dates for the selloff. The [broader price screen](docs/price-screen-2026-12-29.csv) is a dated research snapshot.
 - [Live prices](https://co-dex.io/ai-casualty-index/prices.json) map each current ticker to `[YYYY-MM-DD, close]` pairs. [Local prices](public/prices.json) bootstrap the Worker and serve as the static fallback.

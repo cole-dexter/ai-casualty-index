@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { screen, type Quote } from '../src/market.ts'
 import { mergeSnapshot, updatePortfolio } from '../worker/portfolio.ts'
-import { emptyCatalog, findEvents, nextBatch, prospects } from '../worker/screening.ts'
+import { emptyCatalog, findEvents, nextBatch, pendingResearch, prospects } from '../worker/screening.ts'
 import worker, { run } from '../worker/index.ts'
 
 const now = new Date('2026-12-30T23:17:00Z')
@@ -99,6 +99,21 @@ test('a filing near LivePerson’s selloff ranks the event but provides no autom
   const { from, to } = result.events[0]
   assert.equal(screen(LPSN, { selloff: [from, to], evidence: 'indirect' })?.reason, 'evidence')
   assert.equal(findEvents(LPSN.slice(-126), prospect, '2026-12-30'), undefined)
+})
+
+test('the queue retires reviewed events but reopens for new evidence or another decline', () => {
+  const old = { from: '2024-11-01', to: '2024-11-04', move: -9.28, since: -24 }
+  const candidate = {
+    ticker: 'BCE', name: 'BCE', checked: '2026-12-31', lastClose: '2026-12-30',
+    threeYear: -47.28, downDays: 126, former: false, events: [old],
+  }
+  assert.deepEqual(pendingResearch(candidate), [])
+  assert.equal(pendingResearch({ ...candidate, ticker: 'OTHER' }).length, 1)
+  const next = { ...old, from: '2025-03-06', to: '2025-03-07' }
+  const changed = { ...old, filing: { ...lead, symbol: 'BCE', date: old.to } }
+  assert.deepEqual(pendingResearch({ ...candidate, events: [old, next] })[0].events, [next])
+  assert.deepEqual(pendingResearch({ ...candidate, events: [changed] })[0].events, [changed])
+  assert.deepEqual(candidate.events, [old])
 })
 
 test('the GET endpoints serve one snapshot and never allow a public refresh', async () => {

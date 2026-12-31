@@ -1,6 +1,7 @@
 import { minimumDownDays, observationDays, screen, type Quote } from '../src/market.ts'
 import type { Lead, Company, IndustryFeeds } from './discovery.ts'
 import type { DelistingSignal } from './delist.ts'
+import reviewed from './reviewed.json' with { type: 'json' }
 
 export type Catalog = {
   sources: { nasdaq: string; sec: string; delistings: string; industries?: string }
@@ -85,6 +86,20 @@ export type RecordOfChecks = Record<string, {
   candidate?: ReturnType<typeof findEvents>
   error?: boolean
 }>
+
+// A decision covers only the move and evidence a reviewer actually saw.
+// Keep scanning the ticker. A new event or source reopens the question.
+const decisions: Record<string, Record<string, string | null>> = reviewed
+
+export function pendingResearch(candidate: ReturnType<typeof findEvents>) {
+  if (!candidate) return []
+  const previous = decisions[candidate.ticker]
+  if (!previous) return [candidate]
+  const events = candidate.events.filter(e =>
+    !Object.hasOwn(previous, e.to) || (e.filing && previous[e.to] !== e.filing.url),
+  )
+  return events.length ? [{ ...candidate, events }] : []
+}
 
 // Oldest first. Prioritize filing matches within each pass without starving
 // symbols when the list changes, or retrying a bad feed forever.

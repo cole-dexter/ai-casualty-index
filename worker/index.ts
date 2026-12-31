@@ -4,7 +4,7 @@ import { fetchLeads, fetchUniverse, refreshIndustries } from './discovery.ts'
 import { discoverDelistings } from './delist.ts'
 import { mergeSnapshot, updatePortfolio, type Snapshot } from './portfolio.ts'
 import { fetchHistory, targetSession } from './prices.ts'
-import { emptyCatalog, findEvents, nextBatch, prospects, type Catalog, type RecordOfChecks } from './screening.ts'
+import { emptyCatalog, findEvents, nextBatch, pendingResearch, prospects, type Catalog, type RecordOfChecks } from './screening.ts'
 
 const root = '/ai-casualty-index/'
 const base = 'https://co-dex.io' + root
@@ -70,7 +70,7 @@ async function scan(state: State, now: Date, seeds: string[]) {
   const keep = new Set(pool.map(p => p.ticker))
   for (const t of Object.keys(state.checks)) if (!keep.has(t)) delete state.checks[t]
   const recent = Object.values(state.checks).filter(c => now.getTime() - Date.parse(c.at) < 7 * 86400000)
-  const candidates = recent.flatMap(r => r.candidate ? [r.candidate] : [])
+  const candidates = recent.flatMap(r => pendingResearch(r.candidate))
     .sort((a,b) => Number(!!b.events[0].filing) - Number(!!a.events[0].filing) || a.threeYear - b.threeYear)
   const errors = recent.filter(c => c.error).length
   const succeeded = batch.some(p => !state.checks[p.ticker].error)

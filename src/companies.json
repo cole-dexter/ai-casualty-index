@@ -1079,5 +1079,53 @@
       "filing": "https://www.sec.gov/Archives/edgar/data/1102993/000119312526383671/d112155d8k.htm",
       "prices": "https://stockanalysis.com/stocks/lpsn/history/"
     }
+  },
+  {
+    "ticker": "CLVT",
+    "name": "Clarivate",
+    "sector": "Data & research",
+    "selloff": [
+      "2025-12-31",
+      "2026-05-20"
+    ],
+    "note": "Analysts warned that customers switching to AI tools could limit price increases for Clarivate’s research subscriptions. Slow revenue growth and a lengthy turnaround also concerned investors. The chart measures the year-to-date decline reported on May 20.",
+    "source": "Investing.com",
+    "url": "https://www.investing.com/news/swot-analysis/clarivates-swot-analysis-stock-faces-transformation-test-93CH-4702701",
+    "evidence": "specific",
+    "date": "2026-05-20",
+    "related": [
+      {
+        "title": "Goldman Sachs downgrade",
+        "url": "https://www.investing.com/news/analyst-ratings/goldman-sachs-downgrades-clarivate-stock-rating-to-neutral-on-growth-concerns-93CH-4436496"
+      },
+      {
+        "title": "Clarivate earnings call",
+        "url": "https://stockanalysis.com/stocks/clvt/transcripts/395064-q4-2025/"
+      }
+    ]
+  },
+  {
+    "ticker": "DOX",
+    "name": "Amdocs",
+    "sector": "IT services",
+    "selloff": [
+      "2025-11-11",
+      "2025-11-12"
+    ],
+    "note": "Amdocs said higher spending on generative AI would slow growth in its operating margin. Stifel cut its price target the next morning, also citing weak organic growth and lower revenue from a major customer.",
+    "source": "Investing.com",
+    "url": "https://www.investing.com/news/analyst-ratings/amdocs-stock-price-target-lowered-to-97-at-stifel-on-ai-investments-93CH-4350290",
+    "evidence": "specific",
+    "date": "2025-11-12",
+    "related": [
+      {
+        "title": "Amdocs earnings call",
+        "url": "https://stockanalysis.com/stocks/dox/transcripts/360980-q4-2025/"
+      },
+      {
+        "title": "Wolfe Research downgrade",
+        "url": "https://www.investing.com/news/analyst-ratings/amdocs-stock-rating-downgraded-to-peerperform-by-wolfe-research-93CH-4354143"
+      }
+    ]
   }
 ]
