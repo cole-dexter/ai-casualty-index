@@ -34,7 +34,6 @@ import {
 import universe from './companies.json'
 import type { Snapshot } from '../worker/portfolio'
 import archivedPrices from './archived-prices.json?raw'
-import Robot from './Robot'
 import { Chart } from './Chart'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
@@ -737,37 +736,34 @@ function App({ data, retired }: { data: History; retired: Snapshot['retired'] })
           )}
         </div>
         <div className="intro">
-          <div>
-            <p>Tracking lasting share price declines tied to AI risks.</p>
-            <div className="meta">
-              <span aria-live="polite">
-                {onlyFormer ? (
-                  archiveLink
+          <p>Tracking lasting share price declines tied to AI risks.</p>
+          <div className="meta">
+            <span aria-live="polite">
+              {onlyFormer ? (
+                archiveLink
+              ) : (
+                <>
+                  {filtered ? visible.length + ' of ' : ''}
+                  {currentCount} <span className={filtered ? 'total' : undefined}>companies</span>
+                </>
+              )}
+            </span>
+            {asOf && !onlyFormer && (
+              <span>
+                {asOf === dates.at(-1) ? (
+                  <span className="updated">updated </span>
                 ) : (
-                  <>
-                    {filtered ? visible.length + ' of ' : ''}
-                    {currentCount} <span className={filtered ? 'total' : undefined}>companies</span>
-                  </>
+                  'all current through '
                 )}
+                <time dateTime={asOf}>{displayDate(asOf)}</time>
               </span>
-              {asOf && !onlyFormer && (
-                <span>
-                  {asOf === dates.at(-1) ? (
-                    <span className="updated">updated </span>
-                  ) : (
-                    'all current through '
-                  )}
-                  <time dateTime={asOf}>{displayDate(asOf)}</time>
-                </span>
-              )}
-              {!!former.length && !onlyFormer && (
-                <a href="#former" aria-label={'Jump to ' + archiveLink}>
-                  archive ({former.length}) <ArrowDown size={13} />
-                </a>
-              )}
-            </div>
+            )}
+            {!!former.length && !onlyFormer && (
+              <a href="#former" aria-label={'Jump to ' + archiveLink}>
+                archive ({former.length}) <ArrowDown size={13} />
+              </a>
+            )}
           </div>
-          <Robot />
         </div>
         <div className="toolbar">
           <Ranges period={period} select={setPeriod} />

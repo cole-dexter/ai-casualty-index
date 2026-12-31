@@ -7,7 +7,6 @@
   --muted: #595959;
   --rule: #e2e2e2;
   --highlight: #e6e6e6;
-  --accent: #ec3830;
   --loss: #c72b24;
   --green: #007954;
   color: var(--ink);
@@ -24,7 +23,6 @@
   --muted: #ababab;
   --rule: #303030;
   --highlight: #262626;
-  --accent: #ff554d;
   --loss: #ff7069;
   --green: #39d9a2;
 }
@@ -46,10 +44,10 @@ h2 { line-height:1.35 }
   margin:auto;
   padding:3rem max(1.25rem,env(safe-area-inset-right)) 4rem max(1.25rem,env(safe-area-inset-left));
 }
-header,nav,.search,.intro,.meta,.toolbar,.filters,.ranges,.layout,.price,.identity,.company-name,footer,.detail-bar,.sources {
+header,nav,.search,.meta,.toolbar,.filters,.ranges,.layout,.price,.identity,.company-name,footer,.detail-bar,.sources {
   display:flex; align-items:center
 }
-header,.intro,.price,footer,.detail-bar,.sources { justify-content:space-between }
+header,.price,footer,.detail-bar,.sources { justify-content:space-between }
 header { margin-bottom:1.75rem; gap:.5rem; flex-wrap:wrap }
 nav { --gap:.75rem; color:var(--muted); gap:var(--gap) }
 nav span { user-select:none }
@@ -94,12 +92,12 @@ nav button:enabled:hover,nav a:hover,footer :is(a,button):hover,.search button:h
 .search input::-webkit-search-cancel-button { display:none }
 .search button { height:36px; width:36px; margin:0 -.5rem }
 kbd { padding:.05rem .38rem; border:1px solid var(--rule); font:inherit; font-size:.78rem }
-.intro { gap:1rem; margin:1.35rem 0 .9rem }
-.intro p { font-size:.92rem; text-wrap:pretty }
+.intro { margin:1.5rem 0 .9rem }
+.intro p { font-size:.92rem; text-wrap:balance }
 .meta { gap:.25rem .85rem; margin-top:.55rem; color:var(--muted); font-size:.86rem; flex-wrap:wrap }
 .meta time { text-transform:lowercase }
 .meta > span + span::before { content:'·'; margin-right:.85rem }
-.robot { width:25%; flex-shrink:0 }
+.meta a { margin-left:auto }
 
 /* The date range follows the portfolio's research tabs. */
 .toolbar { gap:1.5rem; margin-bottom:1rem; border-bottom:1px solid var(--rule) }
@@ -308,7 +306,6 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   .meta > span + span::before { margin-right:.55rem }
   .toolbar { display:grid; grid-template-columns:1fr auto; gap:0 .5rem }
   .filters { grid-column:1/-1; grid-row:1; margin:0; gap:1.5rem }
-  .robot { width:28% }
   .ranges { gap:clamp(.8rem,4.5vw,1.5rem) }
   .rows .stock { grid-template-columns:minmax(0,1fr) 22% auto; padding-right:0; gap:3% }
   .rows .price { flex-direction:column; align-items:flex-end }
@@ -340,11 +337,8 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   nav { --gap:clamp(.35rem,5vw - 12.5px,.5rem); font-size:.9rem }
   .search input { font-size:16px }
   kbd { display:none }
-  .intro { position:relative; display:block; margin:1.25rem 0 .8rem }
-  .intro p { width:60%; font-size:.88rem; min-height:3.2rem }
-  .robot { position:absolute; width:38%; right:-3px; top:0; max-height:4.4rem }
-  .meta { margin-top:.7rem }
-  .meta a { margin-left:auto }
+  .intro { margin:1.25rem 0 .65rem }
+  .intro p { font-size:.88rem }
   .meta .total { position:absolute; clip-path:inset(50%) }
   .rows .identity { gap:.6rem }
   .rows .mark { width:1.4rem; height:1.4rem }
