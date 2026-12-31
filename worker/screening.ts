@@ -1,9 +1,10 @@
 import { minimumDownDays, observationDays, screen, type Quote } from '../src/market.ts'
-import type { Lead, Company } from './discovery.ts'
+import type { Lead, Company, IndustryFeeds } from './discovery.ts'
 import type { DelistingSignal } from './delist.ts'
 
 export type Catalog = {
-  sources: { nasdaq: string; sec: string; delistings: string }
+  sources: { nasdaq: string; sec: string; delistings: string; industries?: string }
+  industries?: IndustryFeeds
   listings: Company[]
   leads: Lead[]
   removals: DelistingSignal[]
@@ -27,13 +28,21 @@ export function prospects(catalog: Catalog, seeds: string[], tracked: Set<string
     if (!pool.has(ticker)) pool.set(ticker, { ticker, name, leads: [] })
     return pool.get(ticker)!
   }
-  for (const { symbol, name } of catalog.listings) include(symbol, name)
+  const listed = new Map<string, string>()
+  function addListings(companies: Company[], date: string) {
+    for (const { symbol, name } of companies) {
+      include(symbol, name)
+      if (date > (listed.get(symbol) ?? '')) listed.set(symbol, date)
+    }
+  }
+  addListings(catalog.listings, catalog.sources.nasdaq)
+  for (const feed of Object.values(catalog.industries ?? {})) addListings(feed.companies, feed.date)
   for (const { ticker, name, date, laterTicker } of catalog.removals) {
     // The removal list sometimes contains only the successor OTC symbol.
     // Never treat its trading history as the original exchange series.
-    if (laterTicker || pool.has(ticker)) continue
+    if (laterTicker || (listed.get(ticker) ?? '') >= date) continue
     const entry = include(ticker, name)
-    if (entry) entry.removal = date
+    if (entry && (!entry.removal || entry.removal < date)) entry.removal = date
   }
   for (const lead of catalog.leads) include(lead.symbol, lead.name)?.leads.push(lead)
   for (const ticker of seeds) include(ticker, ticker)

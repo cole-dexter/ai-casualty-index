@@ -6,13 +6,14 @@ Cloudflare runs the [scheduled handler](../worker/index.ts) at minutes 17 and 47
 
 ## Finding companies
 
-Each UTC day the Worker refreshes three sources.
+Each UTC day the Worker refreshes four feeds.
 
 - The [Nasdaq screener](https://www.nasdaq.com/market-activity/stocks/screener) supplies US-listed companies in industries exposed to automation. [The industry list and search phrases](../worker/discovery.ts) are editable.
+- [Stock Analysis industry lists](https://stockanalysis.com/stocks/industry/) provide a second source of new listings in 20 industries. Failed requests keep the last good list for each industry. The queue shows the last full refresh date for each feed. A recent delisting notice takes priority over an older listing record for research.
 - [SEC full-text search](https://www.sec.gov/edgar/search/) looks for AI-related phrases in 8-K and 6-K filings and their exhibits. Each query uses the first page of results. A missed query is logged and does not invalidate other results.
 - [Stock Analysis](https://stockanalysis.com/actions/delisted/) provides recent US delisting signals. The [earlier coverage review](price-screen-2026-12-29.csv) supplies additional symbols to revisit.
 
-The Worker excludes tracked tickers and rotates through the rest, checking up to 1,152 histories a day. Each run takes the oldest checks first. New symbols with filing matches have priority over other new symbols. The pool changes with each refresh. An unavailable or stale history is counted separately. The report covers checks from the past seven days.
+The Worker excludes tracked tickers and rotates through the rest, checking up to 1,728 histories a day. Each run takes the oldest checks first. New symbols with filing matches have priority over other new symbols. The pool changes with each refresh. An unavailable or stale history is counted separately. The report covers checks from the past seven days.
 
 Each five-year series is checked for single-session drops after November 30, 2022 using the index’s [price rules](../src/market.ts). The report shows up to three qualifying moves per ticker, ranking an AI-related filing between the starting and ending closes first. This catches releases after market hours. A filing may discuss AI as a benefit or a general risk. Read the linked document, check the issuer and timing, and verify a company-specific connection before [adding a company](../CONTRIBUTING.md). Reported multi-day windows still need individual research. The search cannot cover every former listing or every news source.
 

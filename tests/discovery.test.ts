@@ -1,6 +1,42 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchLeads, fetchUniverse } from '../worker/discovery.ts'
+import { fetchLeads, fetchUniverse, refreshIndustries, type IndustryFeeds } from '../worker/discovery.ts'
+import { emptyCatalog, prospects } from '../worker/screening.ts'
+
+test('industry discovery retains good data across an outage and retries just the missed groups', async t => {
+  const feeds: IndustryFeeds = {}
+  const today = '2026-12-31'
+  const yesterday = '2026-12-30'
+  const primary = 'software-application'
+  let calls = 0
+  let complete = true
+  t.mock.method(console, 'warn', () => {})
+  const request = async url => {
+    calls++
+    const code = url.split('/').at(-2)
+    const count = code === primary && !complete ? 200 : 1
+    return new Response('path:"' + code + '",data:{columns:["s","n","marketCap"],' +
+      'rows:[["NEW","New Company",1]],noStart:1},resultsCount:' + count)
+  }
+  assert.ok(await refreshIndustries(feeds, yesterday, request))
+  assert.equal(calls, 20)
+  complete = false
+  assert.equal(await refreshIndustries(feeds, today, request), false)
+  assert.equal(feeds[primary].date, yesterday)
+  assert.equal(calls, 40)
+  complete = true
+  assert.ok(await refreshIndustries(feeds, today, request))
+  assert.equal(calls, 41)
+  const catalog = { ...emptyCatalog(), industries: feeds }
+  catalog.listings = [{ symbol: 'OLD', name: 'Old Company', industry: 'Publishing' }]
+  catalog.sources.nasdaq = yesterday
+  catalog.removals = ['OLD','NEW'].map(ticker => ({ ticker, name: ticker, date: today }))
+  const pool = prospects(catalog, [], new Set())
+  assert.equal(pool.length, 2)
+  assert.equal(pool.find(p => p.ticker === 'NEW')?.removal, undefined)
+  assert.equal(pool.find(p => p.ticker === 'OLD')?.removal, today)
+  assert.equal(prospects(catalog, [], new Set(['NEW'])).length, 1)
+})
 
 test('Nasdaq discovery includes US-listed foreign issuers, deduplicates and orders the rotation', async () => {
   const issuer = { symbol: 'YEXT', name: 'Yext Common Stock', industry: 'Computer Software: Prepackaged Software' }

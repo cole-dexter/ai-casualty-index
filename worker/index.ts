@@ -1,6 +1,6 @@
 import companies from '../src/companies.json' with { type: 'json' }
 import { screen, type History } from '../src/market.ts'
-import { fetchLeads, fetchUniverse } from './discovery.ts'
+import { fetchLeads, fetchUniverse, refreshIndustries } from './discovery.ts'
 import { discoverDelistings } from './delist.ts'
 import { mergeSnapshot, updatePortfolio, type Snapshot } from './portfolio.ts'
 import { fetchHistory, targetSession } from './prices.ts'
@@ -10,7 +10,7 @@ const root = '/ai-casualty-index/'
 const base = 'https://co-dex.io' + root
 const snapshotKey = 'snapshot:v1'
 const reviewKey = 'review:v1'
-const batchSize = 24
+const batchSize = 36
 const active = companies.filter(c => !c.archive)
 const tracked = new Set(companies.flatMap(c => [c.ticker, c.archive?.laterTicker || '']))
 
@@ -26,13 +26,16 @@ type State = {
 
 async function syncSources(catalog: Catalog, day: string) {
   // Retain the last usable feed independently when a provider is down.
-  const [listings, leads, removals] = await Promise.allSettled([
+  const [listings, leads, removals, industries] = await Promise.allSettled([
     fetchUniverse(), fetchLeads(day), discoverDelistings(day),
+    refreshIndustries(catalog.industries ??= {}, day),
   ])
+  if (industries.status === 'fulfilled' && industries.value) catalog.sources.industries = day
+  else catalog.sources.industries ??= ''
   if (listings.status === 'fulfilled') {
     catalog.listings = listings.value
     catalog.sources.nasdaq = day
-  } else console.warn('Nasdaq screener unavailable', listings.reason)
+  } else console.warn('Nasdaq screener unavailable', String(listings.reason))
   if (leads.status === 'fulfilled') {
     catalog.leads = leads.value
     catalog.sources.sec = day

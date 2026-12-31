@@ -35,7 +35,7 @@ For a former listing, we run the same tests at the final exchange close and pres
 
 Prices are daily US dollar closes adjusted for splits, excluding dividends. Returns compare the latest close with the close on or before the selected start date, or the earliest available close for newer listings. YTD uses the prior year’s last close.
 
-The [Cloudflare Worker](worker/index.ts) scans 24 tickers every half hour and refreshes the list of companies, AI-related SEC filings and delisting notices daily. It checks closing prices after 5 p.m. New York time. Workers KV keeps the latest complete snapshot and screening results between deployments. GitHub runs checks on code changes.
+The [Cloudflare Worker](worker/index.ts) scans 36 tickers every half hour and refreshes the list of companies, AI-related SEC filings and delisting notices daily. It checks closing prices after 5 p.m. New York time. Workers KV keeps the latest complete snapshot and screening results between deployments. GitHub runs checks on code changes.
 
 The [live research queue](https://co-dex.io/ai-casualty-index/review/) separates price patterns from those with a nearby SEC filing. A match still needs a reviewer to verify the AI connection. [How the automation works](docs/automation.md) covers the schedule, confirmation rules, data sources and failure handling.
 

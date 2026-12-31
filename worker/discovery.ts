@@ -42,6 +42,58 @@ export async function fetchUniverse(request: Requester = fetch): Promise<Company
   return [...companies.values()].sort((a, b) => a.symbol.localeCompare(b.symbol))
 }
 
+// Keep a second, independent listing source. A rejected Nasdaq request
+// should not prevent newly listed companies from entering the rotation.
+const groups = [
+  'software-application', 'software-infrastructure', 'information-technology-services',
+  'advertising-agencies', 'publishing', 'internet-content-and-information',
+  'specialty-business-services', 'consulting-services', 'education-and-training-services',
+  'staffing-and-employment-services', 'travel-services', 'financial-data-and-stock-exchanges',
+  'health-information-services', 'real-estate-services', 'computer-hardware', 'credit-services',
+  'insurance-brokers', 'insurance-specialty', 'entertainment', 'internet-retail',
+]
+
+export type IndustryFeeds = Record<string, { date: string; companies: Company[] }>
+
+async function industryPage(industry: string, request: Requester) {
+  const response = await request('https://stockanalysis.com/stocks/industry/' + industry + '/', {
+    headers: { 'User-Agent': 'AI-Casualty-Index/1.0 (+https://github.com/cole-dexter/ai-casualty-index)' },
+    signal: AbortSignal.timeout(10000), redirect: 'manual',
+  })
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new Error('Industry service HTTP ' + response.status)
+  }
+  const html = await response.text()
+  // Parse the stock table only. Ignore related links, ads and other tables.
+  const start = html.indexOf('path:"' + industry + '"')
+  const table = html.slice(start).match(/data:\{columns:\["s","n",[^\]]+\],rows:\[(.*?)\],noStart:1\},resultsCount:(\d+)/s)
+  if (start < 0 || !table) throw new Error('Unrecognized industry table')
+  const companies = new Map<string, Company>()
+  for (const [, symbol, raw] of table[1].matchAll(/\["([A-Z]{1,5})","([^"\\]{1,200})",/g)) {
+    const name = raw.trim()
+    if (name && !excluded.test(name)) companies.set(symbol, { symbol, name, industry })
+  }
+  // Allow for share classes and other unsupported tickers, but never
+  // replace a good list with a truncated or paginated first page.
+  if (!companies.size || companies.size < Number(table[2]) * 0.8)
+    throw new Error('Incomplete industry table')
+  return [...companies.values()]
+}
+
+export async function refreshIndustries(feeds: IndustryFeeds, day: string, request: Requester = fetch) {
+  // Independent dates let a retry skip every group that already succeeded.
+  for (const industry of groups) {
+    if (feeds[industry]?.date === day) continue
+    try {
+      feeds[industry] = { date: day, companies: await industryPage(industry, request) }
+    } catch (error) {
+      console.warn('Industry listings unavailable', industry, String(error))
+    }
+  }
+  return groups.every(group => feeds[group]?.date === day)
+}
+
 const searches = [
   ['"AI competition"', 'specific'],
   ['"AI disruption"', 'specific'],

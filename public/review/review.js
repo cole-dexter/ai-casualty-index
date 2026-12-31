@@ -88,7 +88,7 @@ function render(data) {
   if (!archive.length) byId('archive').textContent = 'No confirmed delistings in this report.'
   if (pending.length) byId('pending').textContent = 'Awaiting confirmation · ' + pending.join(', ')
   byId('updated').textContent = 'Report updated ' + new Date(data.updated).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
-  for (const [name, date] of [['Nasdaq', sources.nasdaq], ['SEC', sources.sec], ['Delistings', sources.delistings]]) {
+  for (const [name, date] of [['Nasdaq', sources.nasdaq], ['Industries', sources.industries], ['SEC', sources.sec], ['Delistings', sources.delistings]]) {
     byId('sources').append(element('span', `${name} · ${date || 'unavailable'}`))
   }
   byId('status').hidden = true

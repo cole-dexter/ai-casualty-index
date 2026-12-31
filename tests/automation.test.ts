@@ -128,7 +128,7 @@ test('the scheduled handler rotates batches, preserves the last report on outage
       checks: {}, missing: Object.keys(prices), pending: [] })],
     ['snapshot:v1', JSON.stringify({ prices, retired: {} })],
   ])
-  const seeds = Array.from({ length: 26 }, (_, n) => 'ZZZZ' + String.fromCharCode(65 + n))
+  const seeds = Array.from({ length: 40 }, (_, n) => 'ZZZ' + String.fromCharCode(65 + Math.floor(n / 26), 65 + n % 26))
   const env = {
     INDEX_DATA: {
       get: async key => JSON.parse(store.get(key) ?? 'null'),
@@ -156,13 +156,13 @@ test('the scheduled handler rotates batches, preserves the last report on outage
   const tick = time => run(env, new Date(day + 'T' + time + 'Z'))
   await tick('11:17')
   const report = store.get('review:v1')!
-  assert.equal(JSON.parse(report).checked, 24)
+  assert.equal(JSON.parse(report).checked, 36)
   assert.equal(JSON.parse(report).asOf, '2026-12-29')
   assert.equal(priceCalls, 0)
   outage = true
   await assert.rejects(tick('11:47'), /Incomplete market data/)
   assert.equal(store.get('review:v1'), report)
-  assert.equal(Object.keys(JSON.parse(store.get('scan:v1')!).checks).length, 26)
+  assert.equal(Object.keys(JSON.parse(store.get('scan:v1')!).checks).length, 40)
   outage = false
   await tick('12:17')
   assert.equal(priceCalls, 1)
