@@ -53,6 +53,10 @@ test('portfolio and methodology icons respect motion preferences on hover and ke
       const animated = () => control.locator('svg').evaluate(svg => svg.getAnimations({ subtree: true }).length > 0)
       await control.hover()
       await expect.poll(animated).toBe(reducedMotion === 'no-preference')
+      if (control === portfolio) {
+        // The door swings while the house stays in place.
+        expect(await portfolio.locator('svg').evaluate(svg => svg.getAnimations().length)).toBe(0)
+      }
       await page.mouse.move(0, 0)
       await expect.poll(animated).toBe(false)
       await control.press('Tab')

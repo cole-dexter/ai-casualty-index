@@ -241,9 +241,6 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
 
 /* Use the same hover animations as the portfolio. */
 @media (prefers-reduced-motion: no-preference) {
-  nav a:is(:hover, :focus-visible) .lucide-house {
-    animation: welcome 850ms ease-in-out;
-  }
   nav a:is(:hover, :focus-visible) .doorway {
     animation: reveal-doorway 850ms linear;
   }
@@ -280,10 +277,6 @@ section h3 { font-size:.92rem; margin:1.25rem 0 .4rem; font-weight:600 }
   .theme:is(:hover, :focus-visible) .lucide-sun {
     animation: spin-rays 550ms ease-in-out;
   }
-}
-@keyframes welcome {
-  35%, 55% { transform: translateY(-1.5px); }
-  85% { transform: translateY(.5px); }
 }
 @keyframes reveal-doorway {
   8%, 92% { opacity: 1; }
