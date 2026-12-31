@@ -42,6 +42,27 @@ test('portfolio navigation and sticky search', async ({ page }) => {
   await expect(search).not.toBeFocused()
 })
 
+test('portfolio and methodology icons respect motion preferences on hover and keyboard focus', async ({ page }) => {
+  const nav = page.getByRole('navigation')
+  const portfolio = nav.getByRole('link', { name: /portfolio/i })
+  const methodology = nav.getByRole('button', { name: 'Methodology' })
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('./')
+    for (const control of [portfolio, methodology]) {
+      const animated = () => control.locator('svg').evaluate(svg => svg.getAnimations({ subtree: true }).length > 0)
+      await control.hover()
+      await expect.poll(animated).toBe(reducedMotion === 'no-preference')
+      await page.mouse.move(0, 0)
+      await expect.poll(animated).toBe(false)
+      await control.press('Tab')
+      await page.keyboard.press('Shift+Tab')
+      await expect(control).toBeFocused()
+      await expect.poll(animated).toBe(reducedMotion === 'no-preference')
+    }
+  }
+})
+
 test('company exploration, keyboard access, search and export', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))

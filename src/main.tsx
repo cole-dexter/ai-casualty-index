@@ -689,13 +689,24 @@ function App({ data, retired }: { data: History; retired: Snapshot['retired'] })
         <h1>ai casualty index</h1>
         <nav aria-label="Links and tools">
           <a href="https://co-dex.io/" title="co-dex.io" aria-label="Portfolio at co-dex.io">
-            <House size={18} />
+            <House size={18}>
+              <g className="doorway">
+                <path d="M9 12h6v9H9z" fill="currentColor" stroke="none" />
+                <path className="door" d="M9 12h6v9H9z" fill="var(--bg)" />
+              </g>
+            </House>
           </a>
           <span aria-hidden="true">•</span>
           <RepositoryLink />
           <span aria-hidden="true">•</span>
           <button onClick={() => open('methodology')} aria-label="Methodology" title="Methodology">
-            <BookOpen size={18} />
+            <BookOpen size={18}>
+              <path
+                className="turning-page"
+                d="M12 5a5 5 0 0 1 4-2h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4a5 5 0 0 0-4 2Z"
+                fill="var(--bg)"
+              />
+            </BookOpen>
           </button>
           <span aria-hidden="true">•</span>
           <Theme />
